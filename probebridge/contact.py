@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 from math import dist, hypot
 
-from .board import Board, Pad
+from .board import Board
 from .config import Probe, Rules
 from .geometry import Alignment, EPS, Grid, Point
 from .records import InputError
@@ -145,6 +145,12 @@ def prepare(old: Board, new: Board, probes: list[Probe], rules: Rules) -> Proble
         unique = {}
 
         def consider(at: Point, source: str):
+            if any(s.locked and s.channel != ch and s.side == probe.side and
+                   dist(s.at, at) < rules.pitch_mm - EPS
+                   for s in sockets.near(at, rules.pitch_mm)):
+                rejected["LOCKED"] += 1
+                rejected["PITCH"] += 1
+                return
             q = transform.forward(at)
             hit = target.evaluate(q, probe.side, probe.net, at)
             if hit.code != "OK":
