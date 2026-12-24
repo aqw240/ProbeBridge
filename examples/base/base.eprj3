@@ -1,0 +1,37 @@
+{
+  "name": "base",
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "b1dc000100000001": {
+        "uuid": "b1dc000100000001",
+        "title": "Coupon",
+        "zIndex": 1
+      }
+    },
+    "schematics": {},
+    "sheets": {},
+    "pcbs": {
+      "b1dc000100000002": {
+        "uuid": "b1dc000100000002",
+        "title": "Lamp-base",
+        "board": "b1dc000100000001",
+        "source": "",
+        "parent_uuid": "",
+        "version": "1798102800000",
+        "updateTime": 1798102800000
+      }
+    },
+    "panels": {},
+    "blockSymbols": {},
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "",
+    "settings": {}
+  },
+  "pcb_count": 1,
+  "ticket": 1,
+  "g_ticket": 1
+}

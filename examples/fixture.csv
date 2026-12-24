@@ -1,0 +1,9 @@
+channel,net,x_mm,y_mm,side,required,locked
+P01,VBUS,10,23,top,1,0
+P02,VBAT,20,23,top,1,0
+P03,GND,30,23,top,1,0
+P04,OUT,40,23,top,1,0
+P05,RESET,10,10,top,1,0
+P06,THRESH,20,10,top,1,0
+P07,DISCH,30,10,top,1,0
+P08,STATUS,40,10,top,1,0

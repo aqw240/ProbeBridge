@@ -1,0 +1,14 @@
+{
+  "anchors": [
+    "H1",
+    "H2",
+    "H3"
+  ],
+  "max_residual_mm": 0.05,
+  "tip_diameter_mm": 0.4,
+  "tolerance_mm": 0.15,
+  "pitch_mm": 2.54,
+  "min_drill_mm": 1.5,
+  "keepouts": [],
+  "allow_rewire": true
+}
