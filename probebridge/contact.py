@@ -7,7 +7,7 @@ from math import dist, hypot
 
 from .board import Board
 from .config import Probe, Rules
-from .geometry import Alignment, EPS, Grid, Point
+from .geometry import EPS, Alignment, Grid, Point
 from .records import InputError
 
 WHY = {

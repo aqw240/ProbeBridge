@@ -3,8 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from probebridge.board import load_board, MM
-from probebridge.geometry import box_depth, fit, Grid
+from probebridge.board import MM, load_board
+from probebridge.geometry import Grid, box_depth, fit
 from probebridge.records import InputError
 
 ROOT = Path(__file__).resolve().parents[1] / "examples"

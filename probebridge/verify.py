@@ -7,7 +7,7 @@ from math import dist
 from pathlib import Path
 
 from .config import coordinate, read_csv
-from .contact import Problem, Surface, WHY
+from .contact import WHY, Problem, Surface
 from .geometry import EPS
 from .records import InputError
 from .solver import Solution

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>针桥 · 改版针床检查</title>
+<style>
+:root{--ink:#132839;--muted:#526779;--line:#d9e3e8;--paper:#fff;--aqua:#006f60;--red:#b93236;--gold:#a54c11;--blue:#2355b2;--mono:Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}body{margin:0;background:#eef3f5;color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif}
+main,header>div{max-width:1540px;margin:auto;padding:0 clamp(16px,3.2vw,55px)}
+header{background:#102634;color:white}header>div,.flex,.between,.tools,.modes,.legend,.key{display:flex;align-items:center;gap:10px}
+header>div,.between{justify-content:space-between}header>div{height:66px}
+.logo{font-weight:700;letter-spacing:-.6px;font-size:21px}.logo small{font:12px var(--mono);letter-spacing:1px;margin-left:4px;color:#8ee2d4}
+.muted,small{color:var(--muted)}.mono{font-family:var(--mono)}header small{color:#b5cbd5}
+button,select,input{font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:7px;padding:6px 11px}
+button,select{cursor:pointer}button:hover{border-color:#639a9b}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #48aeff}
+header button{background:#1e3b4b;border-color:#406171;color:#fff}
+h1,h2,p{margin:0}h1{font-size:clamp(21px,2vw,31px);line-height:1.3;letter-spacing:-.7px}h2{font-size:16px;letter-spacing:.1px}
+.intro{padding:21px 0 17px;flex-wrap:wrap}.intro p{margin-top:5px;font-size:13px}
+#gate{border-radius:7px;background:#fff1dc;color:var(--gold);font-weight:700;padding:9px 15px;max-width:100%}
+#gate.REUSE{background:#d6f3e9;color:var(--aqua)}#gate.BLOCKED{background:#ffe5e5;color:#a7212d}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:13px;box-shadow:0 2px 4px #12243803;min-width:0;overflow:hidden}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:15px 0;margin-bottom:15px}
+.stats>div{padding:0 clamp(13px,1.6vw,26px);border-left:1px solid var(--line)}.stats>div:first-child{border:none}
+.stats strong{font:700 29px/1.25 var(--mono);letter-spacing:-1px;display:inline-block;margin:0 8px 1px 0}
+.stats small{font-size:12px;display:block}.stats span{font-size:13px;vertical-align:3px;font-weight:600}
+.good{color:var(--aqua)}.bad{color:var(--red)}.warn{color:var(--gold)}.blue{color:var(--blue)}
+.workspace{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(410px,1fr);gap:15px;align-items:stretch}
+.head{padding:13px 17px;min-height:60px;flex-wrap:wrap}.modes{gap:1px;border-radius:7px;padding:3px;background:#eaf0f2}.modes button{border:0;background:transparent;padding:4px 11px;color:var(--muted);font-size:13px}
+.modes button[aria-pressed=true]{color:#0b6459;font-weight:700;background:white;box-shadow:0 1px 3px #153c4130}
+.board{position:relative;background:#112c37;color:white;isolation:isolate}
+#map{display:block;width:100%;height:clamp(330px,29vw,485px);touch-action:none;cursor:grab}
+#map:active{cursor:grabbing}#map text{font-family:var(--mono);user-select:none}
+#map .pick{cursor:pointer}#map .pick:hover circle,#map .pick:focus circle{stroke:white}
+#scale{position:absolute;left:14px;bottom:10px;color:#adc4c9;font:11px var(--mono);pointer-events:none}
+.tools{position:absolute;right:12px;bottom:10px;gap:4px}.tools button{padding:3px 9px;color:#d7eeed;background:#123644;border-color:#47707d;font-size:13px}
+.legend{flex-wrap:wrap;padding:11px 16px;color:var(--muted);font-size:12px;gap:16px}
+.key{gap:5px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--color)}
+.filters{padding:0 15px 12px}.filters input{width:100%;min-width:80px}.filters select{max-width:45%}
+.table-wrap{max-height:clamp(336px,28vw,495px);overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid #e5ecef;white-space:nowrap}th{position:sticky;top:0;background:#f2f6f7;color:#546a78;font-size:12px;z-index:2}
+td:first-child,th:first-child{padding-left:17px}td:nth-child(2){max-width:155px;overflow:hidden;text-overflow:ellipsis}tbody tr{cursor:pointer}tbody tr:hover{background:#f6fafa}tr[aria-selected=true]{background:#daf3ed;box-shadow:inset 4px 0 var(--aqua)}
+td button{font:bold 13px var(--mono);padding:1px;border:0;background:none}.pill{font-size:12px;font-weight:600}
+.panel.detail{margin:15px 0 0;padding:15px 19px}.detail h2{font-size:16px}.detail .between{flex-wrap:wrap}.detail p{margin-top:7px}
+.cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding-top:11px}
+.cards>div{padding:12px 15px;border-radius:8px;background:#f1f6f8;overflow-wrap:anywhere}.cards b{display:block;margin-bottom:4px}.cards small{display:block;margin-top:3px}
+.meta{margin-top:14px;padding:15px 19px}.meta p{margin-top:9px}summary{cursor:pointer;font-weight:600}
+footer{padding:18px 1px 25px;color:var(--muted);font-size:12px}.soft{font-size:12px}.empty{padding:16px;text-align:center}
+@media(max-width:1040px){.workspace{grid-template-columns:1fr}.table-wrap{max-height:315px}.cards{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr);row-gap:14px}#map{height:clamp(275px,52vw,440px)}}
+@media(max-width:620px){.stats strong{font-size:23px}.stats span{display:block}.logo small,header .muted,header .version{display:none}.head{padding:10px}.legend{gap:9px}td,th{padding:8px 6px}td:first-child,th:first-child{padding-left:10px}body{font-size:13px}.stats>div:nth-child(3){border:none}header>div{height:55px}#map{height:64vw}.tools button{padding:3px 7px}.flex{gap:6px}.intro{padding:15px 0}}
+@media print{body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}.tools,.filters,header button{display:none}header>div{height:45px}.workspace{display:block}.table-wrap{max-height:none;overflow:visible}#map{height:300px}.cards{display:flex}.panel{break-inside:avoid}th{position:static}td,th{padding:4px 12px}main{padding:0}.panel{margin-bottom:10px}}
+</style></head>
+<body>
+<header><div><div class="flex logo"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#70dfbe" stroke-width="3"><path d="M4 25V14L16 6l12 8v11M4 16h24M16 6v18"/><circle cx="4" cy="25" r="2"/><circle cx="16" cy="25" r="2"/><circle cx="28" cy="25" r="2"/></g></svg>针桥 <small>PROBEBRIDGE</small></div><div class="flex"><small class="version">离线报告　v@@VERSION@@</small><button id="print">打印报告</button></div></div></header>
+<main>
+<div class="between intro"><div><h1>改版针床复核</h1><p class="muted mono" id="files"></p></div><div id="gate"></div></div>
+<section class="stats panel" id="stats" aria-label="检查摘要"></section>
+<div class="workspace">
+<section class="panel"><div class="head between"><h2>落点对照图</h2><div class="flex">
+<div class="modes"><button id="old" aria-pressed="true">原针投影</button><button id="new" aria-pressed="false">改针方案</button></div>
+<select id="face" aria-label="测试面"><option value="top">顶面</option><option value="bottom">底面</option></select></div></div>
+<div class="board"><svg id="map" viewBox="0 0 800 450" role="group" aria-label="针位图，可缩放平移"></svg><span id="scale">TOP VIEW · mm</span>
+<div class="tools"><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="reset">适配</button></div></div>
+<div class="legend" id="legend"></div></section>
+<section class="panel"><div class="head between"><h2>通道检查</h2><small id="count"></small></div>
+<div class="filters flex"><input type="search" id="search" placeholder="查找通道、网络或焊盘" aria-label="查找通道"><select id="filter" aria-label="筛选状态"><option value="all">全部通道</option><option value="risk">原针异常</option><option value="change">需要变更</option><option value="missing">未覆盖</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>通道</th><th>目标网络</th><th>原针情况</th><th>建议动作</th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" class="empty muted" hidden>没有匹配的通道</div>
+</section></div>
+<section class="panel detail" aria-live="polite"><div class="between"><h2 id="focus"></h2><span class="muted soft" id="id"></span></div><p id="advice"></p><div class="cards" id="cards"></div></section>
+<details class="panel meta" open><summary>约束、复验与适用范围</summary><div id="method"></div></details>
+<footer>针桥 ProbeBridge　·　嘉立创 EDA 专业版工程复核　·　仅供设计评审。请核实实板接触条件与治具装配。</footer>
+</main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+@@SCRIPT@@
+</script>
+</body></html>

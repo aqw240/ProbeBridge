@@ -4,7 +4,7 @@ from pathlib import Path
 
 from probebridge.board import load_board
 from probebridge.config import Rules, Zone, read_fixture
-from probebridge.contact import prepare, Surface
+from probebridge.contact import Surface, prepare
 from probebridge.records import InputError
 
 ROOT = Path(__file__).resolve().parents[1] / "examples"
