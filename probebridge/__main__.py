@@ -66,8 +66,13 @@ def run(args):
         check = verify(p, args.plan)
         print(encode(check), end="")
         return 0 if check["valid"] and check["complete"] else 2
+    data = generate(p, args.out, [args.old, args.new, args.rules, args.fixture])
+    return summarize(data, p, args)
+
+
+def generate(p, output, sources=()):
     solution = solve(p)
-    with staging(args.out, [args.old, args.new, args.rules, args.fixture]) as folder:
+    with staging(output, sources) as folder:
         plan = folder / "plan.csv"
         write_plan(plan, solution)
         check = verify(p, plan)
@@ -78,7 +83,11 @@ def run(args):
         if data["status"] in ("REUSE", "MODIFY"):
             for side in sorted({r.side for r in p.probes}):
                 (folder / f"fixture-{side}.svg").write_text(overlay(data, side), encoding="utf-8")
-    s = data["solver"]
+    return data
+
+
+def summarize(data, p, args):
+    s, check = data["solver"], data["verification"]
     print(f'{data["status"]}  {p.old.file} → {p.new.file}')
     print(f'必测 {s["covered"]}/{s["required"]}  ·  贪心 {s["greedy_required"]}/{s["required"]}'
           f'  ·  原针异常 {sum(h.code != "OK" for h in p.hits.values())}  ·  '

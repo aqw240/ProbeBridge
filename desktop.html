@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'unsafe-eval'; img-src data:; frame-src 'self' about:; form-action 'none'; base-uri 'none'">
+<title>针桥 ProbeBridge</title>
+<style>
+*{box-sizing:border-box}body{font:14px/1.5 "Microsoft YaHei UI","Segoe UI",sans-serif;background:#f1f5f7;color:#152d3b;margin:0}
+button,input,select,textarea{background:white;color:inherit;font:inherit;border:1px solid #cbd9df;border-radius:7px;padding:7px 10px;min-width:0}
+button,select,summary{cursor:pointer}button:hover{border-color:#188b7c;background:#effaf6}button:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid #71b9f9;outline-offset:1px}.row,.spread,nav,header,footer{display:flex;align-items:center;gap:10px}.spread,header,footer{justify-content:space-between}
+header{height:65px;background:#102a38;color:white;padding:0 30px}.mark{font-size:21px;font-weight:700;gap:9px}.mark span{color:#88dcca;font:13px Consolas;letter-spacing:1.6px}
+.badge{font-size:12px;color:#bbd7e0}.badge b{color:#88e8c7}.btn{border:0;background:#006f60;color:white;font-weight:700;padding:11px 25px;border-radius:8px}
+.btn:hover{background:#00594f;color:white}.tabs{background:#e2e9ed;padding:4px;border-radius:9px;gap:3px}.tabs button{border:none;background:transparent;font-size:13px;color:#425867;padding:7px 16px}.tabs button.active{background:white;color:#006459;box-shadow:0 1px 4px #183c4212;font-weight:700}
+main{padding:22px 30px 110px;max-width:1520px;margin:auto}h1,h2,p{margin:0}h1{font-size:24px;letter-spacing:-.4px}h2{font-size:16px;line-height:26px}small,.sub{color:#536979;font-size:12px}
+.intro{margin-bottom:17px}.intro p{margin-top:4px}.panel{background:#fff;border:1px solid #d7e2e7;padding:18px 20px;border-radius:12px;min-width:0}
+#samples{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:16px}
+#samples button{padding:14px 15px;text-align:left;border:1px solid #d2e0e4;border-radius:11px;position:relative}
+#samples button b{display:block;font-size:15px;margin:4px 0 2px}
+#samples button.active{border-color:#009578;background:#e8f9f3;box-shadow:0 0 0 1px #009578 inset}
+#samples button.active:after{content:"✓";position:absolute;top:10px;right:12px;background:#007b68;color:white;font:bold 13px/18px "Segoe UI";text-align:center;border-radius:50%;width:18px;height:18px}
+.tag{font:600 12px Consolas;color:#087765;letter-spacing:.6px}
+.cols{display:grid;grid-template-columns:minmax(320px,0.89fr) minmax(432px,1.5fr);align-items:start;gap:15px}
+.seq{color:#007662;font:600 15px Consolas;margin-right:8px}.step{margin:0 0 12px}
+.file{padding:11px 12px;background:#f5f8f9;border-radius:8px;margin:9px 0;gap:7px}
+.file>div{min-width:0}.file p{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 13px/22px Consolas,"Microsoft YaHei UI"}.file button{flex-shrink:0}
+hr{border:none;border-top:1px solid #e0e8ea;margin:16px 0}
+label{display:block;font-size:12px;color:#374f60}label input:not([type=checkbox]),label textarea{width:100%;margin-top:4px;color:#152d3b}
+label input[type=checkbox]{vertical-align:-2px;margin:0 6px 0 0;accent-color:#00866b}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:10px 0 12px}
+input[type=number]{font:14px/1.45 Consolas;padding-right:3px}
+.inline{display:flex;align-items:center;gap:7px}
+summary{color:#087562;font-size:13px;margin-top:12px}details label{margin-top:10px}
+.hint{background:#f0f6fa;color:#42596a;font-size:12px;padding:10px 12px;border-radius:7px;margin:10px 0}
+.hint.alert{background:#fff1de;color:#894512}#grid{max-height:420px;overflow:auto;margin:0 -6px}
+table{border-collapse:collapse;width:100%;table-layout:fixed;text-align:left}th{font-size:12px;padding:9px 3px;color:#536978;position:sticky;top:0;background:white}
+td{padding:5px 3px;border-top:1px solid #e8eef0}td input,td select{width:100%;font:13px/1.5 Consolas,"Microsoft YaHei UI";padding:5px 4px;border-color:#dce5ea}
+td input[type=checkbox]{width:16px;vertical-align:middle;height:16px;accent-color:#007864}td button{padding:3px 7px;color:#a24037;border:0;font-size:16px}th:nth-last-child(-n+3),td:nth-last-child(-n+3){text-align:center}
+.end{margin:10px 0 0}.sm{font-size:12px;padding:6px 9px}
+footer{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #d7e2e7;z-index:6;padding:14px 30px;min-height:76px;box-shadow:0 -3px 14px #11324008}
+footer>div{min-width:0}footer .row{flex-shrink:0}#base{display:block;max-width:48vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;direction:rtl;text-align:left}
+#msg{background:#fff0e9;color:#922e24;border-left:4px solid #bd5140;margin:12px 0;padding:9px 14px;border-radius:5px;overflow-wrap:anywhere}
+#result{position:fixed;inset:0;z-index:10;background:white}#result nav{height:60px;padding:10px 18px;justify-content:space-between}
+iframe{border:none;width:100%;height:calc(100vh - 60px);display:block}
+#result small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45vw;direction:rtl;text-align:left}
+[hidden],#samples[hidden]{display:none!important}
+@media(max-width:1050px){main{padding:17px 17px 100px}.cols{grid-template-columns:302px 1fr;gap:10px}.panel{padding:13px}.sub,small{font-size:12px}.file{padding:9px 8px}#samples button{padding:11px}#samples b{font-size:14px}td{padding:5px 2px}.hint{padding:9px}.btn{padding:10px 17px}}
+</style></head>
+<body>
+<header><div class="row mark"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#70dfbe" stroke-width="3"><path d="M4 25V14L16 6l12 8v11M4 16h24M16 6v18"/><circle cx="4" cy="25" r="2"/><circle cx="16" cy="25" r="2"/><circle cx="28" cy="25" r="2"/></g></svg>针桥 <span>PROBEBRIDGE</span></div>
+<div class="badge"><b>●　本机计算</b>　　 只读工程　 /　v@@VERSION@@</div></header>
+<main>
+<div class="spread intro"><div><h1>改版后，原来的针床还能用吗？</h1><p class="sub" id="sub">选择一个案例，点击右下角「开始检查」。可以先修改约束，再比较两次结果。</p></div>
+<nav class="tabs"><button id="sampleTab" class="active">体验示例</button><button id="customTab">我的工程</button></nav></div>
+<section id="samples">
+<button data-case="eco" class="active"><span class="tag">01　ECO</span><b>电池与地线换位</b><small>找出错网、悬空和余量不足</small></button>
+<button data-case="rotate"><span class="tag">02　ALIGN</span><b>整板旋转 90°</b><small>核对坐标变化后的复用情况</small></button>
+<button data-case="crowded"><span class="tag">03　PITCH</span><b>两根针挤在一起</b><small>在多个落点中选择可行组合</small></button>
+<button data-case="blocked"><span class="tag">04　STOP</span><b>测试点缺失或翻面</b><small>检查哪些必测通道无法覆盖</small></button>
+</section>
+<div id="msg" role="alert" hidden></div>
+<div class="cols">
+<section class="panel">
+<h2 class="step"><span class="seq">01</span>对比工程</h2>
+<div class="spread file"><div><small>旧版 · 夹具坐标基准</small><p id="old">请选择旧版文件</p><small id="oldInfo"></small></div><button class="sm" data-pick="old">选择旧版</button></div>
+<div class="spread file"><div><small>新版 · 待检查</small><p id="new">请选择新版文件</p><small id="newInfo"></small></div><button class="sm" data-pick="new">选择新版</button></div>
+<div class="sub">支持 .eprj3 和单板 .epcb2。多板工程请直接选择目标 .epcb2。</div>
+<hr>
+<div class="spread step"><h2><span class="seq">02</span>定位与约束</h2><button class="sm" data-pick="rules">导入 JSON</button></div>
+<label>同名基准点 · 至少 3 个不共线编号<input id="anchors" placeholder="H1, H2, H3"></label>
+<div class="params">
+<label>针尖直径 / mm<input id="tip_diameter_mm" type="number" min=".001" step=".05"></label>
+<label>径向误差 / mm<input id="tolerance_mm" type="number" min="0" step=".01"></label>
+<label>最小针距 / mm<input id="pitch_mm" type="number" min=".001" step=".01"></label>
+<label>新孔距旧孔 / mm<input id="min_drill_mm" type="number" min=".001" step=".05"></label>
+</div>
+<label><input type="checkbox" id="allow_rewire">允许占用其他通道的旧孔并重新接线</label>
+<details><summary>更多约束 · 阻焊、禁入区、普通焊盘</summary>
+<label>最大定位残差 / mm<input type="number" id="max_residual_mm" step=".01" min="0"></label>
+<label>默认阻焊扩展 / mm（留空则拒绝未知阻焊）<input type="number" id="mask_default_mm" step=".01" placeholder="按实际阻焊规则填写"></label>
+<label>额外批准的普通焊盘（逗号分隔）<input id="extra_pads" placeholder="TP1.1, TP2.1"></label>
+<label>禁入区 / 夹具 mm（每行 side,x1,y1,x2,y2）<textarea id="keepouts" rows="2" placeholder="top,6,22,7,24"></textarea></label>
+</details>
+</section>
+<section class="panel">
+<div class="spread step"><h2><span class="seq">03</span>原针表 <small id="total"></small></h2><div class="row"><button class="sm" data-pick="fixture">导入 CSV</button><button class="sm" id="add">＋ 添加通道</button></div></div>
+<p class="hint" id="hint">正在读取工程…</p>
+<div id="grid"><table><colgroup><col style="width:15%"><col style="width:21%"><col style="width:15%"><col style="width:15%"><col style="width:13%"><col style="width:8%"><col style="width:8%"><col style="width:5%"></colgroup>
+<thead><tr><th>通道</th><th>目标网络</th><th>X / mm</th><th>Y / mm</th><th>探测面</th><th>必测</th><th>锁定</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="sub end">以旧板顶视图的绝对坐标为准。锁定表示该针必须原位、原接线保留。</div>
+<label id="confirmRow" class="hint alert" hidden><input type="checkbox" id="confirm">已按实际夹具核对通道、针位、接线、基准点和约束。</label>
+</section></div>
+</main>
+<footer><div><b id="state">正在准备…</b><small id="base"></small></div><div class="row"><button data-pick="folder">更改保存位置</button><button class="btn" id="go" disabled>开始检查　→</button></div></footer>
+<section id="result" hidden><nav><button id="back">←　返回调整</button><small id="directory"></small><div class="row"><button id="open">浏览器打开</button><button class="btn" id="folder">查看结果文件</button></div></nav>
+<iframe sandbox="allow-scripts allow-modals" title="针桥复核报告"></iframe></section>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let active='eco', busy=false, edited=false, nodeLimit=200000;
+const numFields=['tip_diameter_mm','tolerance_mm','pitch_mm','min_drill_mm','max_residual_mm'];
+function note(text){$('msg').hidden=!text;$('msg').textContent=text||'';if(text)$('msg').scrollIntoView({block:'nearest'})}
+function hint(text,warning){$('hint').textContent=text;$('hint').classList.toggle('alert',warning)}
+function folderName(path){$('base').textContent=path;$('base').title=path}
+async function run(fn){
+  if(busy)return;busy=true;note('');$('state').textContent='正在处理…';
+  document.querySelectorAll('button').forEach(b=>b.disabled=true);
+  try{await fn();$('state').textContent='每次检查保存到独立文件夹'}
+  catch(e){$('result').hidden=true;note(e.message||String(e));$('state').textContent='请检查输入后重试'}
+  finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}
+}
+async function call(name,...args){
+  const res=await window.pywebview.api[name](...args);
+  if(res.error)throw new Error(res.error);
+  return res.value
+}
+function changed(){edited=true;$('confirm').checked=false}
+function addRow(v){
+  const tr=$('rows').insertRow();const labels=['通道','网络','X','Y','探测面','必测','锁定'];
+  for(let i=0;i<7;i++){
+    const e=document.createElement(i===4?'select':'input');
+    if(i===4){e.add(new Option('顶面','top'));e.add(new Option('底面','bottom'))}
+    if(i>=5){e.type='checkbox';e.checked=!!Number(v[i])}
+    else{e.value=String(v[i]);e.title=e.value}
+    e.setAttribute('aria-label',labels[i]);tr.insertCell().append(e)
+  }
+  const b=document.createElement('button');b.textContent='×';b.title='移除此行';b.onclick=()=>{tr.remove();count();changed()};tr.insertCell().append(b);count()
+}
+function count(){$('total').textContent=$('rows').rows.length+' 个通道'}
+function setRows(rows){$('rows').replaceChildren();for(const r of rows)addRow(r);count()}
+function valueOf(e){return e.type==='checkbox'?Number(e.checked):e.value.trim()}
+function getRows(){return Array.from($('rows').rows,r=>Array.from(r.querySelectorAll('input,select'),valueOf))}
+function setRules(r){
+  for(const k of numFields)$(k).value=r[k];
+  nodeLimit=r.node_limit||200000;$('anchors').value=r.anchors.join(', ');
+  $('extra_pads').value=(r.extra_pads||[]).join(', ');$('allow_rewire').checked=!!r.allow_rewire;
+  $('mask_default_mm').value=r.mask_default_mm??'';
+  $('keepouts').value=(r.keepouts||[]).map(z=>[z.side,...z.rect].join(',')).join('\n');
+}
+function names(key){return $(key).value.split(/[,，]/).map(x=>x.trim()).filter(Boolean)}
+function getRules(){
+  const r={anchors:names('anchors'),extra_pads:names('extra_pads'),allow_rewire:$('allow_rewire').checked,node_limit:nodeLimit};
+  for(const k of numFields){if($(k).value==='')throw Error('请补全定位和尺寸参数');r[k]=Number($(k).value)}
+  if($('mask_default_mm').value!=='')r.mask_default_mm=Number($('mask_default_mm').value);
+  r.keepouts=$('keepouts').value.split(/\r?\n/).filter(x=>x.trim()).map(x=>{
+    const [side,...a]=x.split(/[,，]/).map(s=>s.trim());
+    if(a.length!==4||a.some(s=>!s||!Number.isFinite(Number(s))))throw Error('禁入区格式应为 top,6,22,7,24');
+    return {side,rect:a.map(Number)}
+  });return r
+}
+function setInputs(v,keep=false){
+  for(const k of ['old','new']){
+    const f=v.files[k];$(k).textContent=f?.file||'请选择工程文件';$(k).title=f?.actual||'';
+    $(k+'Info').textContent=f?f.count+' 个焊盘 · '+f.tests+' 个测试点':''
+  }
+  if(!keep){setRules(v.settings);setRows(v.rows);edited=false}
+  folderName(v.base);$('confirm').checked=false;
+  const manual=active==='manual';$('samples').hidden=manual;$('confirmRow').hidden=!manual;
+  document.querySelectorAll('[data-case]').forEach(b=>b.classList.toggle('active',b.dataset.case===active));
+  document.querySelectorAll('[data-pick=old],[data-pick=new]').forEach(b=>b.hidden=!manual);
+  $('customTab').classList.toggle('active',manual);$('sampleTab').classList.toggle('active',!manual);
+  $('sub').textContent=manual?'选择两个工程，导入或核对原针表，再检查新版能否沿用。':'选择一个案例，点击「开始检查」。修改参数后可再次检查。';
+  if(manual)hint(keep?'已保留手动输入。工程变更后请重新核对针表与约束。':v.files.old&&v.files.new?'已按旧版 TEST 焊盘生成参考草稿。请按真实夹具修改，或导入实际针表。':'选择两个工程后将从旧版 TEST 焊盘生成针表草稿。',true);
+  else hint('已加载示例工程和原针表。此表可编辑，修改仅用于本次复核，不会写回工程。',false);
+}
+function start(name){run(async()=>{
+  if(edited&&!window.confirm('切换会清空尚未检查的输入，继续吗？'))return;
+  const v=await call('start',name);active=name;setInputs(v)
+})}
+document.querySelectorAll('[data-case]').forEach(b=>b.onclick=()=>start(b.dataset.case));
+$('sampleTab').onclick=()=>{if(active==='manual')start('eco')};
+$('customTab').onclick=()=>{if(active!=='manual')start('manual')};
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>run(async()=>{
+  const kind=b.dataset.pick;
+  if(['fixture','rules'].includes(kind)&&edited&&!window.confirm('导入会覆盖相应的输入，继续吗？'))return;
+  const v=await call('choose',kind);if(v===null)return;
+  if(kind==='folder')folderName(v);
+  else if(kind==='rules'){setRules(v);changed()}
+  else if(kind==='fixture'){setRows(v);changed();hint('已导入针表，请核实测试面和坐标方向。',true)}
+  else setInputs(v,edited)
+}));
+$('add').onclick=()=>{addRow(['P'+String($('rows').rows.length+1).padStart(2,'0'),'','','','top',1,0]);changed();$('grid').scrollTop=$('grid').scrollHeight};
+document.querySelector('main').addEventListener('input',e=>{if(e.target.id!=='confirm')changed()});
+$('go').onclick=()=>run(async()=>{
+  if(active==='manual'&&!$('confirm').checked)throw Error('请先核对针表、基准点与参数，并勾选核对框。');
+  const v=await call('analyze',getRows(),getRules());$('directory').textContent=v.directory;
+  $('directory').title=v.directory;document.querySelector('iframe').srcdoc=v.html;
+  $('result').hidden=false;edited=false;
+});
+$('back').onclick=()=>{$('result').hidden=true};
+$('open').onclick=()=>run(()=>call('reveal','report'));
+$('folder').onclick=()=>run(()=>call('reveal','folder'));
+window.addEventListener('pywebviewready',()=>start('eco'));
+</script></body></html>
