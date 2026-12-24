@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>针桥 · 改版针床检查</title>
+<style>
+:root{--ink:#132839;--muted:#526779;--line:#d9e3e8;--paper:#fff;--aqua:#006f60;--red:#b93236;--gold:#a54c11;--blue:#2355b2;--mono:Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}body{margin:0;background:#eef3f5;color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif}
+main,header>div{max-width:1540px;margin:auto;padding:0 clamp(16px,3.2vw,55px)}
+header{background:#102634;color:white}header>div,.flex,.between,.tools,.modes,.legend,.key{display:flex;align-items:center;gap:10px}
+header>div,.between{justify-content:space-between}header>div{height:66px}
+.logo{font-weight:700;letter-spacing:-.6px;font-size:21px}.logo small{font:12px var(--mono);letter-spacing:1px;margin-left:4px;color:#8ee2d4}
+.muted,small{color:var(--muted)}.mono{font-family:var(--mono)}header small{color:#b5cbd5}
+button,select,input{font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:7px;padding:6px 11px}
+button,select{cursor:pointer}button:hover{border-color:#639a9b}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #48aeff}
+header button{background:#1e3b4b;border-color:#406171;color:#fff}
+h1,h2,p{margin:0}h1{font-size:clamp(21px,2vw,31px);line-height:1.3;letter-spacing:-.7px}h2{font-size:16px;letter-spacing:.1px}
+.intro{padding:21px 0 17px;flex-wrap:wrap}.intro p{margin-top:5px;font-size:13px}
+#gate{border-radius:7px;background:#fff1dc;color:var(--gold);font-weight:700;padding:9px 15px;max-width:100%}
+#gate.REUSE{background:#d6f3e9;color:var(--aqua)}#gate.BLOCKED{background:#ffe5e5;color:#a7212d}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:13px;box-shadow:0 2px 4px #12243803;min-width:0;overflow:hidden}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:15px 0;margin-bottom:15px}
+.stats>div{padding:0 clamp(13px,1.6vw,26px);border-left:1px solid var(--line)}.stats>div:first-child{border:none}
+.stats strong{font:700 29px/1.25 var(--mono);letter-spacing:-1px;display:inline-block;margin:0 8px 1px 0}
+.stats small{font-size:12px;display:block}.stats span{font-size:13px;vertical-align:3px;font-weight:600}
+.good{color:var(--aqua)}.bad{color:var(--red)}.warn{color:var(--gold)}.blue{color:var(--blue)}
+.workspace{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(410px,1fr);gap:15px;align-items:stretch}
+.head{padding:13px 17px;min-height:60px;flex-wrap:wrap}.modes{gap:1px;border-radius:7px;padding:3px;background:#eaf0f2}.modes button{border:0;background:transparent;padding:4px 11px;color:var(--muted);font-size:13px}
+.modes button[aria-pressed=true]{color:#0b6459;font-weight:700;background:white;box-shadow:0 1px 3px #153c4130}
+.board{position:relative;background:#112c37;color:white;isolation:isolate}
+#map{display:block;width:100%;height:clamp(330px,29vw,485px);touch-action:none;cursor:grab}
+#map:active{cursor:grabbing}#map text{font-family:var(--mono);user-select:none}
+#map .pick{cursor:pointer}#map .pick:hover circle,#map .pick:focus circle{stroke:white}
+#scale{position:absolute;left:14px;bottom:10px;color:#adc4c9;font:11px var(--mono);pointer-events:none}
+.tools{position:absolute;right:12px;bottom:10px;gap:4px}.tools button{padding:3px 9px;color:#d7eeed;background:#123644;border-color:#47707d;font-size:13px}
+.legend{flex-wrap:wrap;padding:11px 16px;color:var(--muted);font-size:12px;gap:16px}
+.key{gap:5px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--color)}
+.filters{padding:0 15px 12px}.filters input{width:100%;min-width:80px}.filters select{max-width:45%}
+.table-wrap{max-height:clamp(336px,28vw,495px);overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid #e5ecef;white-space:nowrap}th{position:sticky;top:0;background:#f2f6f7;color:#546a78;font-size:12px;z-index:2}
+td:first-child,th:first-child{padding-left:17px}td:nth-child(2){max-width:155px;overflow:hidden;text-overflow:ellipsis}tbody tr{cursor:pointer}tbody tr:hover{background:#f6fafa}tr[aria-selected=true]{background:#daf3ed;box-shadow:inset 4px 0 var(--aqua)}
+td button{font:bold 13px var(--mono);padding:1px;border:0;background:none}.pill{font-size:12px;font-weight:600}
+.panel.detail{margin:15px 0 0;padding:15px 19px}.detail h2{font-size:16px}.detail .between{flex-wrap:wrap}.detail p{margin-top:7px}
+.cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding-top:11px}
+.cards>div{padding:12px 15px;border-radius:8px;background:#f1f6f8;overflow-wrap:anywhere}.cards b{display:block;margin-bottom:4px}.cards small{display:block;margin-top:3px}
+.meta{margin-top:14px;padding:15px 19px}.meta p{margin-top:9px}summary{cursor:pointer;font-weight:600}
+footer{padding:18px 1px 25px;color:var(--muted);font-size:12px}.soft{font-size:12px}.empty{padding:16px;text-align:center}
+@media(max-width:1040px){.workspace{grid-template-columns:1fr}.table-wrap{max-height:315px}.cards{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr);row-gap:14px}#map{height:clamp(275px,52vw,440px)}}
+@media(max-width:620px){.stats strong{font-size:23px}.stats span{display:block}.logo small,header .muted,header .version{display:none}.head{padding:10px}.legend{gap:9px}td,th{padding:8px 6px}td:first-child,th:first-child{padding-left:10px}body{font-size:13px}.stats>div:nth-child(3){border:none}header>div{height:55px}#map{height:64vw}.tools button{padding:3px 7px}.flex{gap:6px}.intro{padding:15px 0}}
+@media print{body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}.tools,.filters,header button{display:none}header>div{height:45px}.workspace{display:block}.table-wrap{max-height:none;overflow:visible}#map{height:300px}.cards{display:flex}.panel{break-inside:avoid}th{position:static}td,th{padding:4px 12px}main{padding:0}.panel{margin-bottom:10px}}
+.summary-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#listSwitch{border-color:#7dafa9;background:#fff;color:#006658;font-weight:600}
+.listmode .workspace,.listmode .detail,.listmode .meta{display:none}
+.checklist{padding:20px;margin-bottom:14px}
+.checklist .between{flex-wrap:wrap}.checklist p{margin:7px 0 14px}
+.checklist table{table-layout:auto}.checklist table td,.checklist table th{white-space:normal;max-width:none;overflow-wrap:anywhere;text-align:left}
+.checklist td{padding:10px;font-family:var(--mono),"Microsoft YaHei UI",sans-serif}
+.checklist th{position:static;padding:9px 10px}.checklist tr{cursor:default}
+.checklist input{accent-color:var(--aqua);width:17px;height:17px;vertical-align:middle}
+.checklist tr:has(input:checked){background:#eff9f5}
+.checklist .scroll{overflow-x:auto;margin:9px -5px}
+.checklist .warning{padding:14px;background:#fff0e3;color:#8a4210;border-radius:8px}
+.checklist .fine{margin:14px 0 0;color:#526779;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:760px){.checklist{padding:12px}.checklist table{min-width:715px}.summary-actions{gap:8px}#gate{font-size:13px}}
+@media print{
+  #listSwitch,.checklist button,.checklist .transient{display:none}
+  .listmode .stats{display:none}.listmode .intro{padding:10px 0}
+  .listmode .panel{break-inside:auto;overflow:visible;box-shadow:none;border:none;padding:0}
+  .checklist table{min-width:0;font-size:9pt}.checklist thead{display:table-header-group}
+  .checklist .scroll{overflow:visible}.checklist tr{break-inside:avoid}
+  .checklist table td,.checklist table th{font-size:9pt;padding:6px 4px}
+}
+</style></head>
+<body>
+<header><div><div class="flex logo"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#70dfbe" stroke-width="3"><path d="M4 25V14L16 6l12 8v11M4 16h24M16 6v18"/><circle cx="4" cy="25" r="2"/><circle cx="16" cy="25" r="2"/><circle cx="28" cy="25" r="2"/></g></svg>针桥 <small>PROBEBRIDGE</small></div><div class="flex"><small class="version">离线报告　v1.0.0</small><button id="print">打印报告</button></div></div></header>
+<main>
+<div class="between intro"><div><h1>改版针床复核</h1><p class="muted mono" id="files"></p></div><div class="summary-actions"><div id="gate"></div><button id="listSwitch" aria-pressed="false">核对清单</button></div></div>
+<section class="stats panel" id="stats" aria-label="检查摘要"></section>
+<section class="panel checklist" id="checklist" hidden>
+  <div class="between"><h2 id="sheetTitle">逐孔核对</h2><div class="flex"><small id="progress" class="transient" aria-live="polite"></small><button id="sheetPrint">打印清单</button></div></div>
+  <p class="muted" id="sheetNote"></p>
+  <div class="scroll"><table><thead><tr id="columns"></tr></thead><tbody id="items"></tbody></table></div>
+  <p class="fine" id="sheetFoot"></p>
+  <p class="fine transient">勾选只在当前页面临时保留。刷新、重新生成或关闭报告后会清空，勾选不会改变检查结论。</p>
+</section>
+<div class="workspace">
+<section class="panel"><div class="head between"><h2>落点对照图</h2><div class="flex">
+<div class="modes"><button id="old" aria-pressed="true">原针投影</button><button id="new" aria-pressed="false">改针方案</button></div>
+<select id="face" aria-label="测试面"><option value="top">顶面</option><option value="bottom">底面</option></select></div></div>
+<div class="board"><svg id="map" viewBox="0 0 800 450" role="group" aria-label="针位图，可缩放平移"></svg><span id="scale">TOP VIEW · mm</span>
+<div class="tools"><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="reset">适配</button></div></div>
+<div class="legend" id="legend"></div></section>
+<section class="panel"><div class="head between"><h2>通道检查</h2><small id="count"></small></div>
+<div class="filters flex"><input type="search" id="search" placeholder="查找通道、网络或焊盘" aria-label="查找通道"><select id="filter" aria-label="筛选状态"><option value="all">全部通道</option><option value="risk">原针异常</option><option value="change">需要变更</option><option value="missing">未覆盖</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>通道</th><th>目标网络</th><th>原针情况</th><th>建议动作</th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" class="empty muted" hidden>没有匹配的通道</div>
+</section></div>
+<section class="panel detail" aria-live="polite"><div class="between"><h2 id="focus"></h2><span class="muted soft" id="id"></span></div><p id="advice"></p><div class="cards" id="cards"></div></section>
+<details class="panel meta" open><summary>约束、复验与适用范围</summary><div id="method"></div></details>
+<footer>针桥 ProbeBridge　·　嘉立创 EDA 专业版工程复核　·　仅供设计评审。请核实实板接触条件与治具装配。</footer>
+</main>
+<script type="application/json" id="data">{"schema":1,"status":"MODIFY","old":{"file":"Lamp-base.epcb2","uuid":"b1dc000100000002","pads":[{"uid":"e00000000000000d","ref":"H1","net":"","at":[2.9999999944,2.9999999944],"side":"multi","angle":0.0,"shape":"ELLIPSE","width":1.9999999877999999,"height":1.9999999877999999,"corner":0.0,"mask":0.0399999962,"test":false,"drilled":true,"special":false,"line":14,"hole_mm":1.9999999877999999,"instance_line":0},{"uid":"e00000000000000e","ref":"H2","net":"","at":[51.0000000064,2.9999999944],"side":"multi","angle":0.0,"shape":"ELLIPSE","width":1.9999999877999999,"height":1.9999999877999999,"corner":0.0,"mask":0.0399999962,"test":false,"drilled":true,"special":false,"line":15,"hole_mm":1.9999999877999999,"instance_line":0},{"uid":"e00000000000000f","ref":"H3","net":"","at":[2.9999999944,28.9999999882],"side":"multi","angle":0.0,"shape":"ELLIPSE","width":1.9999999877999999,"height":1.9999999877999999,"corner":0.0,"mask":0.0399999962,"test":false,"drilled":true,"special":false,"line":16,"hole_mm":1.9999999877999999,"instance_line":0},{"uid":"e000000000000013","ref":"T1","net":"VBUS","at":[9.9999999898,22.9999999994],"side":"top","angle":0.0,"shape":"ELLIPSE","width":1.4999999972,"height":1.4999999972,"corner":0.0,"mask":0.0399999962,"test":true,"drilled":false,"special":false,"line":20,"hole_mm":0,"instance_line":0},{"uid":"e000000000000014","ref":"J1","net":"VBUS","at":[9.9999999898,19.499999989],"side":"top","angle":0.0,"shape":"RECT","width":0.5999999937999999,"height":0.5999999937999999,"corner":0.11999998859999998,"mask":0.0399999962,"test":false,"drilled":false,"special":false,"line":21,"hole_mm":0,"instance_line":0},{"uid":"e000000000000017","ref":"T2","net":"VBAT","at":[20.000000005,22.9999999994],"side":"top","angle":0.0,"shape":"ELLIPSE","width":1.4999999972,"height":1.4999999972,"corner":0.0,"mask":0.0399999962,"test":true,"drilled":false,"special":false,"line":24,"hole_mm":0,"instance_line":0},{"uid":"e000000000000018","ref":"J2","net":"VBAT","at":[20.000000005,19.499999989],"side":"top","angle":0.0,"shape":"RECT","width":0.5999999937999999,"height":0.5999999937999999,"corner":0.11999998859999998,"mask":0.0399999962,"test":false,"drilled":false,"special":false,"line":25,"hole_mm":0,"instance_line":0},{"uid":"e00000000000001b","ref":"T3","net":"GND","at":[29.9999999948,22.9999999994],"side":"top","angle":0.0,"shape":"ELLIPSE","width":1.4999999972,"height":1.4999999972,"corner":0.0,"mask":0.0399999962,"test":true,"drilled":false,"special":false,"line":28,"hole_mm":0,"instance_line":0},{"uid":"e00000000000001c","ref":"J3","net":"GND","at":[29.9999999948,19.499999989],"side":"top","angle":0.0,"shape":"RECT","width":0.5999999937999999,"height":0.5999999937999999,"corner":0.11999998859999998,"mask":0.0399999962,"test":false,"drilled":false,"special":false,"line":29,"hole_mm":0,"instance_line":0},{"uid":"e00000000000001f","ref":"T4","net":"OUT","at":[40.00000001,22.9999999994],"side":"top","angle":0.0,"shape":"RECT","width":1.4999999972,"height":1.4999999972,"corner":0.11999998859999998,"mask":0.0399999962,"test":true,"drilled":false,"special":false,"line":32,"hole_mm":0,"instance_line":0},{"uid":"e000000000000020","ref":"J4","net":"OUT","at":[40.00000001,19.499999989],"side":"top","angle":0.0,"shape":"RECT","width":0.5999999937999999,"height":0.5999999937999999,"corner":0.11999998859999998,"mask":0.0399999962,"test":false,"drilled":false,"special":false,"line":33,"hole_mm":0,"instance_line":0},{"uid":"e000000000000023","ref":"T5","net":"RESET","at":[9.9999999898,9.9999999898],"side":"top","angle":0.0,"shape":"ELLIPSE","width":1.4999999972,"height":1.4999999972,"corner":0.0,"mask":0.0399999962,"test":true,"drilled":false,"special":false,"line":36,"hole_mm":0,"instance_line":0},{"uid":"e000000000000024","ref":"J5","net":"RESET","at":[9.9999999898,13.5000000002],"side":"top","angle":0.0,"shape":"RECT","width":0.5999999937999999,"height":0.5999999937999999,"corner":0.11999998859999998,"mask":0.0399999962,"test":false,"drilled":false,"special":false,"line":37,"hole_mm":0,"instance_line":0},{"uid":"e000000000000027","ref":"T6","net":"THRESH","at":[20.000000005,9.9999999898],"side":"top","angle":0.0,"shape":"ELLIPSE","width":1.4999999972,"height":1.4999999972,"corner":0.0,"mask":0.0399999962,"test":true,"drilled":false,"special":false,"line":40,"hole_mm":0,"instance_line":0},{"uid":"e000000000000028","ref":"J6","net":"THRESH","at":[20.000000005,13.5000000002],"side":"top","angle":0.0,"shape":"RECT","width":0.5999999937999999,"height":0.5999999937999999,"corner":0.11999998859999998,"mask":0.0399999962,"test":false,"drilled":false,"special":false,"line":41,"hole_mm":0,"instance_line":0},{"uid":"e00000000000002b","ref":"T7","net":"DISCH","at":[29.9999999948,9.9999999898],"side":"top","angle":0.0,"shape":"ELLIPSE","width":1.4999999972,"height":1.4999999972,"corner":0.0,"mask":0.0399999962,"test":true,"drilled":false,"special":false,"line":44,"hole_mm":0,"instance_line":0},{"uid":"e00000000000002c","ref":"J7","net":"DISCH","at":[29.9999999948,13.5000000002],"side":"top","angle":0.0,"shape":"RECT","width":0.5999999937999999,"height":0.5999999937999999,"corner":0.11999998859999998,"mask":0.0399999962,"test":false,"drilled":false,"special":false,"line":45,"hole_mm":0,"instance_line":0},{"uid":"e00000000000002f","ref":"T8","net":"STATUS","at":[40.00000001,9.9999999898],"side":"top","angle":0.0,"shape":"ELLIPSE","width":1.4999999972,"height":1.4999999972,"corner":0.0,"mask":0.0399999962,"test":true,"drilled":false,"special":false,"line":48,"hole_mm":0,"instance_line":0},{"uid":"e000000000000030","ref":"J8","net":"STATUS","at":[40.00000001,13.5000000002],"side":"top","angle":0.0,"shape":"RECT","width":0.5999999937999999,"height":0.5999999937999999,"corner":0.11999998859999998,"mask":0.0399999962,"test":false,"drilled":false,"special":false,"line":49,"hole_mm":0,"instance_line":0}],"outline":[[0.0,0.0],[54.0000000008,0.0],[54.0000000008,32.000000007999994],[0.0,32.000000007999994],[0.0,0.0]],"warnings":[]},"new":{"file":"Lamp-crowded.epcb2","uuid":"b1dc000400000002","pads":[{"uid":"e00000000000000d","ref":"H1","net":"","at":[2.9999999944,2.9999999944],"side":"multi","angle":0.0,"shape":"ELLIPSE","width":1.9999999877999999,"height":1.9999999877999999,"corner":0.0,"mask":0.0399999962,"test":false,"drilled":true,"special":false,"line":14,"hole_mm":1.9999999877999999,"instance_line":0},{"uid":"e00000000000000e","ref":"H2","net":"","at":[51.0000000064,2.9999999944],"side":"multi","angle":0.0,"shape":"ELLIPSE","width":1.9999999877999999,"height":1.9999999877999999,"corner":0.0,"mask":0.0399999962,"test":false,"drilled":true,"special":false,"line":15,"hole_mm":1.9999999877999999,"instance_line":0},{"uid":"e00000000000000f","ref":"H3","net":"","at":[2.9999999944,28.9999999882],"side":"multi","angle":0.0,"shape":"ELLIPSE","width":1.9999999877999999,"height":1.9999999877999999,"corner":0.0,"mask":0.0399999962,"test":false,"drilled":true,"special":false,"line":16,"hole_mm":1.9999999877999999,"instance_line":0},{"uid":"e000000000000013","ref":"T1","net":"VBUS","at":[9.9999999898,22.9999999994],"side":"top","angle":0.0,"shape":"ELLIPSE","width":1.4999999972,"height":1.4999999972,"corner":0.0,"mask":0.0399999962,"test":true,"drilled":false,"special":false,"line":20,"hole_mm":0,"instance_line":0},{"uid":"e000000000000014","ref":"J1","net":"VBUS","at":[9.9999999898,19.499999989],"side":"top","angle":0.0,"shape":"RECT","width":0.5999999937999999,"height":0.5999999937999999,"corner":0.11999998859999998,"mask":0.0399999962,"test":false,"drilled":false,"special":false,"line":21,"hole_mm":0,"instance_line":0},{"uid":"e000000000000016","ref":"B1","net":"VBUS","at":[6.799999989000001,22.9999999994],"side":"top","angle":0.0,"shape":"ELLIPSE","width":1.3499999924,"height":1.3499999924,"corner":0.0,"mask":0.0399999962,"test":true,"drilled":false,"special":false,"line":23,"hole_mm":0,"instance_line":0},{"uid":"e000000000000019","ref":"T2","net":"VBAT","at":[11.8999999998,22.9999999994],"side":"top","angle":0.0,"shape":"ELLIPSE","width":1.4999999972,"height":1.4999999972,"corner":0.0,"mask":0.0399999962,"test":true,"drilled":false,"special":false,"line":26,"hole_mm":0,"instance_line":0},{"uid":"e00000000000001a","ref":"J2","net":"VBAT","at":[11.8999999998,19.499999989],"side":"top","angle":0.0,"shape":"RECT","width":0.5999999937999999,"height":0.5999999937999999,"corner":0.11999998859999998,"mask":0.0399999962,"test":false,"drilled":false,"special":false,"line":27,"hole_mm":0,"instance_line":0},{"uid":"e00000000000001d","ref":"T3","net":"GND","at":[29.9999999948,22.9999999994],"side":"top","angle":0.0,"shape":"ELLIPSE","width":1.4999999972,"height":1.4999999972,"corner":0.0,"mask":0.0399999962,"test":true,"drilled":false,"special":false,"line":30,"hole_mm":0,"instance_line":0},{"uid":"e00000000000001e","ref":"J3","net":"GND","at":[29.9999999948,19.499999989],"side":"top","angle":0.0,"shape":"RECT","width":0.5999999937999999,"height":0.5999999937999999,"corner":0.11999998859999998,"mask":0.0399999962,"test":false,"drilled":false,"special":false,"line":31,"hole_mm":0,"instance_line":0},{"uid":"e000000000000021","ref":"T4","net":"OUT","at":[40.00000001,22.9999999994],"side":"top","angle":0.0,"shape":"RECT","width":1.4999999972,"height":1.4999999972,"corner":0.11999998859999998,"mask":0.0399999962,"test":true,"drilled":false,"special":false,"line":34,"hole_mm":0,"instance_line":0},{"uid":"e000000000000022","ref":"J4","net":"OUT","at":[40.00000001,19.499999989],"side":"top","angle":0.0,"shape":"RECT","width":0.5999999937999999,"height":0.5999999937999999,"corner":0.11999998859999998,"mask":0.0399999962,"test":false,"drilled":false,"special":false,"line":35,"hole_mm":0,"instance_line":0},{"uid":"e000000000000025","ref":"T5","net":"RESET","at":[9.9999999898,9.9999999898],"side":"top","angle":0.0,"shape":"ELLIPSE","width":1.4999999972,"height":1.4999999972,"corner":0.0,"mask":0.0399999962,"test":true,"drilled":false,"special":false,"line":38,"hole_mm":0,"instance_line":0},{"uid":"e000000000000026","ref":"J5","net":"RESET","at":[9.9999999898,13.5000000002],"side":"top","angle":0.0,"shape":"RECT","width":0.5999999937999999,"height":0.5999999937999999,"corner":0.11999998859999998,"mask":0.0399999962,"test":false,"drilled":false,"special":false,"line":39,"hole_mm":0,"instance_line":0},{"uid":"e000000000000029","ref":"T6","net":"THRESH","at":[20.000000005,9.9999999898],"side":"top","angle":0.0,"shape":"ELLIPSE","width":1.4999999972,"height":1.4999999972,"corner":0.0,"mask":0.0399999962,"test":true,"drilled":false,"special":false,"line":42,"hole_mm":0,"instance_line":0},{"uid":"e00000000000002a","ref":"J6","net":"THRESH","at":[20.000000005,13.5000000002],"side":"top","angle":0.0,"shape":"RECT","width":0.5999999937999999,"height":0.5999999937999999,"corner":0.11999998859999998,"mask":0.0399999962,"test":false,"drilled":false,"special":false,"line":43,"hole_mm":0,"instance_line":0},{"uid":"e00000000000002d","ref":"T7","net":"DISCH","at":[29.9999999948,9.9999999898],"side":"top","angle":0.0,"shape":"ELLIPSE","width":1.4999999972,"height":1.4999999972,"corner":0.0,"mask":0.0399999962,"test":true,"drilled":false,"special":false,"line":46,"hole_mm":0,"instance_line":0},{"uid":"e00000000000002e","ref":"J7","net":"DISCH","at":[29.9999999948,13.5000000002],"side":"top","angle":0.0,"shape":"RECT","width":0.5999999937999999,"height":0.5999999937999999,"corner":0.11999998859999998,"mask":0.0399999962,"test":false,"drilled":false,"special":false,"line":47,"hole_mm":0,"instance_line":0},{"uid":"e000000000000031","ref":"T8","net":"STATUS","at":[40.00000001,9.9999999898],"side":"top","angle":0.0,"shape":"ELLIPSE","width":1.4999999972,"height":1.4999999972,"corner":0.0,"mask":0.0399999962,"test":true,"drilled":false,"special":false,"line":50,"hole_mm":0,"instance_line":0},{"uid":"e000000000000032","ref":"J8","net":"STATUS","at":[40.00000001,13.5000000002],"side":"top","angle":0.0,"shape":"RECT","width":0.5999999937999999,"height":0.5999999937999999,"corner":0.11999998859999998,"mask":0.0399999962,"test":false,"drilled":false,"special":false,"line":51,"hole_mm":0,"instance_line":0}],"outline":[[0.0,0.0],[54.0000000008,0.0],[54.0000000008,32.000000007999994],[0.0,32.000000007999994],[0.0,0.0]],"warnings":[]},"rules":{"anchors":["H1","H2","H3"],"max_residual_mm":0.05,"tip_diameter_mm":0.4,"tolerance_mm":0.15,"pitch_mm":2.54,"min_drill_mm":1.5,"keepouts":[],"allow_rewire":true,"extra_pads":[],"mask_default_mm":null,"node_limit":200000},"transform":{"angle":0.0,"tx":0.0,"ty":0.0,"residual":0.0,"errors":{"H1":0.0,"H2":0.0,"H3":0.0}},"channels":[{"probe":{"channel":"P01","net":"VBUS","at":[10.0,23.0],"side":"top","required":true,"locked":false},"original":{"code":"OK","pad":"e000000000000013","ref":"T1","actual":"VBUS","margin":0.3999999883823674,"neighbor":""},"hit":{"code":"OK","pad":"e000000000000013","ref":"T1","actual":"VBUS","margin":0.3999999883823674,"neighbor":""},"projected":[10.0,23.0],"selected":{"channel":"P01","net":"VBUS","side":"top","at":[6.8,23.0],"target":[6.8,23.0],"pad":"e000000000000016","ref":"B1","action":"DRILL","source":"","margin":0.32499998518364936,"travel":3.2},"alternatives":[{"channel":"P01","net":"VBUS","side":"top","at":[10.0,23.0],"target":[10.0,23.0],"pad":"e000000000000013","ref":"T1","action":"KEEP","source":"P01","margin":0.3999999883823674,"travel":0.0},{"channel":"P01","net":"VBUS","side":"top","at":[6.8,23.0],"target":[6.8,23.0],"pad":"e000000000000016","ref":"B1","action":"DRILL","source":"","margin":0.32499998518364936,"travel":3.2}],"rejected":{"NOT_TEST":1},"conflicts":["P02"],"reasons":[]},{"probe":{"channel":"P02","net":"VBAT","at":[20.0,23.0],"side":"top","required":true,"locked":false},"original":{"code":"OK","pad":"e000000000000017","ref":"T2","actual":"VBAT","margin":0.3999999935641283,"neighbor":""},"hit":{"code":"MISS","pad":"","ref":"","actual":"","margin":null,"neighbor":""},"projected":[20.0,23.0],"selected":{"channel":"P02","net":"VBAT","side":"top","at":[11.9,23.0],"target":[11.9,23.0],"pad":"e000000000000019","ref":"T2","action":"DRILL","source":"","margin":0.3999999979675445,"travel":8.1},"alternatives":[{"channel":"P02","net":"VBAT","side":"top","at":[11.9,23.0],"target":[11.9,23.0],"pad":"e000000000000019","ref":"T2","action":"DRILL","source":"","margin":0.3999999979675445,"travel":8.1}],"rejected":{"MISS":1,"NOT_TEST":1},"conflicts":[],"reasons":[]},{"probe":{"channel":"P03","net":"GND","at":[30.0,23.0],"side":"top","required":true,"locked":false},"original":{"code":"OK","pad":"e00000000000001b","ref":"T3","actual":"GND","margin":0.39999999336549863,"neighbor":""},"hit":{"code":"OK","pad":"e00000000000001d","ref":"T3","actual":"GND","margin":0.39999999336549863,"neighbor":""},"projected":[30.0,23.0],"selected":{"channel":"P03","net":"GND","side":"top","at":[30.0,23.0],"target":[30.0,23.0],"pad":"e00000000000001d","ref":"T3","action":"KEEP","source":"P03","margin":0.39999999336549863,"travel":0.0},"alternatives":[{"channel":"P03","net":"GND","side":"top","at":[30.0,23.0],"target":[30.0,23.0],"pad":"e00000000000001d","ref":"T3","action":"KEEP","source":"P03","margin":0.39999999336549863,"travel":0.0}],"rejected":{"NOT_TEST":1},"conflicts":[],"reasons":[]},{"probe":{"channel":"P04","net":"OUT","at":[40.0,23.0],"side":"top","required":true,"locked":false},"original":{"code":"OK","pad":"e00000000000001f","ref":"T4","actual":"OUT","margin":0.3999999885999992,"neighbor":""},"hit":{"code":"OK","pad":"e000000000000021","ref":"T4","actual":"OUT","margin":0.3999999885999992,"neighbor":""},"projected":[40.0,23.0],"selected":{"channel":"P04","net":"OUT","side":"top","at":[40.0,23.0],"target":[40.0,23.0],"pad":"e000000000000021","ref":"T4","action":"KEEP","source":"P04","margin":0.3999999885999992,"travel":0.0},"alternatives":[{"channel":"P04","net":"OUT","side":"top","at":[40.0,23.0],"target":[40.0,23.0],"pad":"e000000000000021","ref":"T4","action":"KEEP","source":"P04","margin":0.3999999885999992,"travel":0.0}],"rejected":{"NOT_TEST":1},"conflicts":[],"reasons":[]},{"probe":{"channel":"P05","net":"RESET","at":[10.0,10.0],"side":"top","required":true,"locked":false},"original":{"code":"OK","pad":"e000000000000023","ref":"T5","actual":"RESET","margin":0.3999999841750205,"neighbor":""},"hit":{"code":"OK","pad":"e000000000000025","ref":"T5","actual":"RESET","margin":0.3999999841750205,"neighbor":""},"projected":[10.0,10.0],"selected":{"channel":"P05","net":"RESET","side":"top","at":[10.0,10.0],"target":[10.0,10.0],"pad":"e000000000000025","ref":"T5","action":"KEEP","source":"P05","margin":0.3999999841750205,"travel":0.0},"alternatives":[{"channel":"P05","net":"RESET","side":"top","at":[10.0,10.0],"target":[10.0,10.0],"pad":"e000000000000025","ref":"T5","action":"KEEP","source":"P05","margin":0.3999999841750205,"travel":0.0}],"rejected":{"NOT_TEST":1},"conflicts":[],"reasons":[]},{"probe":{"channel":"P06","net":"THRESH","at":[20.0,10.0],"side":"top","required":true,"locked":false},"original":{"code":"OK","pad":"e000000000000027","ref":"T6","actual":"THRESH","margin":0.39999998724042163,"neighbor":""},"hit":{"code":"OK","pad":"e000000000000029","ref":"T6","actual":"THRESH","margin":0.39999998724042163,"neighbor":""},"projected":[20.0,10.0],"selected":{"channel":"P06","net":"THRESH","side":"top","at":[20.0,10.0],"target":[20.0,10.0],"pad":"e000000000000029","ref":"T6","action":"KEEP","source":"P06","margin":0.39999998724042163,"travel":0.0},"alternatives":[{"channel":"P06","net":"THRESH","side":"top","at":[20.0,10.0],"target":[20.0,10.0],"pad":"e000000000000029","ref":"T6","action":"KEEP","source":"P06","margin":0.39999998724042163,"travel":0.0}],"rejected":{"NOT_TEST":1},"conflicts":[],"reasons":[]},{"probe":{"channel":"P07","net":"DISCH","at":[30.0,10.0],"side":"top","required":true,"locked":false},"original":{"code":"OK","pad":"e00000000000002b","ref":"T7","actual":"DISCH","margin":0.3999999871509816,"neighbor":""},"hit":{"code":"OK","pad":"e00000000000002d","ref":"T7","actual":"DISCH","margin":0.3999999871509816,"neighbor":""},"projected":[30.0,10.0],"selected":{"channel":"P07","net":"DISCH","side":"top","at":[30.0,10.0],"target":[30.0,10.0],"pad":"e00000000000002d","ref":"T7","action":"KEEP","source":"P07","margin":0.3999999871509816,"travel":0.0},"alternatives":[{"channel":"P07","net":"DISCH","side":"top","at":[30.0,10.0],"target":[30.0,10.0],"pad":"e00000000000002d","ref":"T7","action":"KEEP","source":"P07","margin":0.3999999871509816,"travel":0.0}],"rejected":{"NOT_TEST":1},"conflicts":[],"reasons":[]},{"probe":{"channel":"P08","net":"STATUS","at":[40.0,10.0],"side":"top","required":true,"locked":false},"original":{"code":"OK","pad":"e00000000000002f","ref":"T8","actual":"STATUS","margin":0.3999999843157418,"neighbor":""},"hit":{"code":"OK","pad":"e000000000000031","ref":"T8","actual":"STATUS","margin":0.3999999843157418,"neighbor":""},"projected":[40.0,10.0],"selected":{"channel":"P08","net":"STATUS","side":"top","at":[40.0,10.0],"target":[40.0,10.0],"pad":"e000000000000031","ref":"T8","action":"KEEP","source":"P08","margin":0.3999999843157418,"travel":0.0},"alternatives":[{"channel":"P08","net":"STATUS","side":"top","at":[40.0,10.0],"target":[40.0,10.0],"pad":"e000000000000031","ref":"T8","action":"KEEP","source":"P08","margin":0.3999999843157418,"travel":0.0}],"rejected":{"NOT_TEST":1},"conflicts":[],"reasons":[]}],"verification":{"valid":true,"complete":true,"errors":[],"missing":[],"retire":["P01","P02"],"min_pitch_mm":5.1000000000000005,"min_margin_mm":0.324999985,"pairs":28,"checked":8},"messages":{"OK":"可原位保留","WRONG_NET":"落在其他网络","MISS":"原位无焊盘","FACE":"测试面不符","MARGIN":"接触余量不足","KEEP_OUT":"进入禁入区","ADJACENT":"针尖可能碰到邻盘","MASK":"阻焊规则未给定","NOT_TEST":"未批准作测试点","HOLE":"不支持孔中心落针","SPECIAL":"特殊分层焊盘","LOCKED":"针位已锁定","PITCH":"针距或焊盘冲突","OLD_HOLE":"与原孔距离不足","NO_NET":"新版无此网络焊盘","NO_REWIRE":"禁止改接旧孔","BUDGET":"已达搜索上限"},"solver":{"covered":8,"required":8,"greedy_required":7,"upper_required":8,"optimal":true,"score":[8,8,6,6,-11300,3125],"nodes":9,"components":7,"edges":1,"candidates":9},"version":"1.0.0"}</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const D = JSON.parse($('data').textContent);
+const {channels:rows,solver:S,verification:V,transform:T,rules:R}=D;
+const fmt=(n,d=3)=>n==null?'—':Number(n.toFixed(d)).toFixed(d);
+const pair=p=>'('+p.map(x=>fmt(x)).join(', ')+')';
+const sideName=s=>s==='top'?'顶面':'底面';
+const short={OK:'可保留',WRONG_NET:'错网',MISS:'悬空',FACE:'面不符',MARGIN:'余量不足',KEEP_OUT:'禁入区',ADJACENT:'邻盘风险',MASK:'阻焊未知',NOT_TEST:'未批准',HOLE:'孔中心',SPECIAL:'特殊盘'};
+const action={KEEP:'保留',REWIRE:'换线',DRILL:'新孔',NONE:'未覆盖'};
+const color={KEEP:'#60e6bb',REWIRE:'#ffbe62',DRILL:'#78b5ff',NONE:'#ff7078'};
+const mode=r=>r.selected?.action||'NONE';
+const desc={REUSE:'可沿用原针表',MODIFY:'需改针 · 原针表不可直接沿用',BLOCKED:'拦截 · 方案不完整或复核失败',REVIEW:'需复核 · 搜索尚未证实最优'};
+const risky=rows.filter(r=>r.hit.code!=='OK'), changed=rows.filter(r=>mode(r)!=='KEEP');
+let current=risky.find(r=>r.hit.code==='WRONG_NET') || risky[0] || changed[0] || rows[0];
+let planned=false,face=current.probe.side,zoom=1,dx=0,dy=0;
+const byId=new Map(D.new.pads.map(p=>[p.uid,p]));
+function node(parent,tag,text,cls=''){
+  const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;
+  parent.append(e);return e;
+}
+function stat(n,label,help,cls){
+  const div=node($('stats'),'div','');
+  node(div,'strong',n,cls);node(div,'span',label);node(div,'small',help);
+}
+function count(a){return rows.filter(r=>mode(r)===a).length}
+$('files').textContent=D.old.file+'  →  '+D.new.file;
+$('gate').textContent=desc[D.status];$('gate').className=D.status;$('face').value=face;
+document.title='针桥 · '+D.new.file+' · '+D.status;
+stat(risky.length+' / '+rows.length,'原针异常',risky.filter(r=>r.hit.code==='WRONG_NET').length+' 个错网 · '+rows.filter(r=>r.hit.code==='MARGIN').length+' 个余量不足',risky.length?'bad':'good');
+stat(S.covered+' / '+S.required,'必测覆盖','顺序贪心 '+S.greedy_required+' / '+S.required+' · '+(S.optimal?'已证最优':'上界 '+S.upper_required),S.covered===S.required?'good':'bad');
+stat(count('KEEP')+count('REWIRE'),'沿用旧孔',count('KEEP')+' 个原针保留 · '+count('REWIRE')+' 个换线','blue');
+stat(count('DRILL'),'新开针孔',V.retire.length+' 个原针撤下 · '+count('NONE')+' 个未覆盖',count('DRILL')?'warn':'good');
+const a=T.angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+function local([x,y]) {x-=T.tx;y-=T.ty;return [c*x+s*y,-s*x+c*y]}
+function focus(r,scroll){
+  current=r;
+  if(face!==r.probe.side){face=r.probe.side;$('face').value=face}
+  show();if(scroll)$('rows').querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'});
+}
+function table(){
+  const text=$('search').value.trim().toLowerCase(),filter=$('filter').value;
+  const subset=rows.filter(r=>[r.probe.channel,r.probe.net,r.hit.ref,r.hit.actual,r.selected?.ref].join(' ').toLowerCase().includes(text)&&
+    ({all:true,risk:r.hit.code!=='OK',change:mode(r)!=='KEEP',missing:!r.selected})[filter]);
+  $('rows').replaceChildren();$('count').textContent=subset.length+' / '+rows.length+' 通道';
+  $('empty').hidden=!!subset.length;
+  for(const r of subset){
+    const tr=node($('rows'),'tr','');tr.setAttribute('aria-selected',String(r===current));
+    node(node(tr,'td',''),'button',r.probe.channel);
+    node(tr,'td',r.probe.net,'mono').title=r.probe.net;
+    node(node(tr,'td',''),'span',short[r.hit.code]||r.hit.code,'pill '+(r.hit.code==='OK'?'good':r.hit.code==='MARGIN'?'warn':'bad'));
+    node(tr,'td',action[mode(r)],{KEEP:'good',REWIRE:'warn',DRILL:'blue',NONE:'bad'}[mode(r)]);
+    tr.onclick=()=>focus(r,false);
+  }
+}
+function info(){
+  const r=current,p=r.probe,h=r.hit,o=r.selected;
+  $('focus').textContent=p.channel+'  /  '+p.net+'　'+sideName(p.side)+(p.locked?' · 已锁定':p.required?' · 必测':' · 选测');
+  const pad=byId.get(o?.pad||h.pad);
+  $('id').textContent=pad?'新版 '+pad.uid+' · 行 '+pad.line+(pad.instance_line?' / 实例行 '+pad.instance_line:''):'新版无目标焊盘';
+  const oldText=h.code==='WRONG_NET'?'原针实际落在 '+(h.actual||'无网络焊盘')+'，预期为 '+p.net+'。':
+    h.code==='OK'?'原针在几何与网络检查中通过。':D.messages[h.code]+'。';
+  const advise=!o?'无可分配的合格落点。'+r.reasons.map(k=>D.messages[k]).join('、')+'。':
+    o.action==='REWIRE'?'将通道 '+p.channel+' 改接至旧孔 '+o.source+'，复核接线后再使用。':
+    o.action==='DRILL'?'新开孔对准 '+o.ref+'，按原夹具坐标定位。':'保留原孔和接线。';
+  $('advice').textContent=oldText+advise+(r.conflicts.length?' 与 '+r.conflicts.join('、')+' 存在候选冲突。':'');
+  $('cards').replaceChildren();
+  function card(title,body,hint){
+    const div=node($('cards'),'div','');node(div,'b',title);node(div,'span',body,'mono');node(div,'small',hint)
+  }
+  card('原孔 · 夹具 mm',pair(p.at),'原版 '+r.original.ref+' · '+p.net);
+  card('原针投影 · 新版 mm',pair(r.projected),'实际 '+(h.actual||'—')+'  /  '+(h.ref||'—')+' · 余量 '+fmt(h.margin)+' mm');
+  card('建议落点 · 夹具 mm',o?pair(o.at):'—',o?'新版 '+pair(o.target)+' · '+o.ref+' · 余量 '+fmt(o.margin)+' mm':'需调整布板或测试约束，再次复核');
+}
+const svg=$('map');
+const bounds=D.new.outline.map(local);
+const limits=[...bounds,...D.new.pads.map(p=>local(p.at)),...rows.map(r=>r.probe.at)];
+function range(i){let lo=Infinity,hi=-Infinity;for(const p of limits){lo=Math.min(lo,p[i]);hi=Math.max(hi,p[i])}return [lo,hi]}
+const [x0,x1]=range(0),[y0,y1]=range(1);
+const scale=Math.min(694/Math.max(x1-x0,1),346/Math.max(y1-y0,1));
+const xy=([x,y])=>[400+(x-(x0+x1)/2)*scale,220-(y-(y0+y1)/2)*scale];
+function el(root,tag,attrs={},text){
+  const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
+  if(text!=null)n.textContent=text;root.append(n);return n;
+}
+function map(){
+  svg.replaceChildren();
+  const defs=el(svg,'defs'),pattern=el(defs,'pattern',{id:'grid',width:21,height:21,patternUnits:'userSpaceOnUse'});
+  el(pattern,'circle',{cx:2,cy:2,r:.95,fill:'#2b4953'});
+  const marker=el(defs,'marker',{id:'arrow',viewBox:'0 0 8 8',refX:7,refY:4,markerWidth:5,markerHeight:5,orient:'auto-start-reverse'});
+  el(marker,'path',{d:'M0 0 L8 4 L0 8Z',fill:'#ffe0a0'});
+  el(svg,'rect',{width:800,height:450,fill:'url(#grid)'});
+  const g=el(svg,'g',{transform:'translate('+(400+dx)+' '+(225+dy)+') scale('+zoom+') translate(-400 -225)'});
+  if(bounds.length)el(g,'polygon',{points:bounds.map(xy).map(p=>p.join(',')).join(' '),fill:'#193e46',stroke:'#6aa8a4','stroke-width':1.7});
+  for(const z of R.keepouts){
+    if(![face,'both'].includes(z.side))continue;
+    const [l,b,r,t]=z.rect,[x,y]=xy([l,t]);
+    el(g,'rect',{x,y,width:(r-l)*scale,height:(t-b)*scale,fill:'#ff747832',stroke:'#ff8888','stroke-dasharray':'5 4'});
+  }
+  for(const p of D.new.pads){
+    if(![face,'multi'].includes(p.side))continue;
+    const [x,y]=xy(local(p.at)),w=scale*p.width,h=scale*p.height;
+    const attrs={fill:p.drilled?'#102534':p.test?'#caa466':'#789d9a',stroke:p.drilled?'#8ca7a4':'#f6deb740','stroke-width':1.4,
+      transform:'translate('+x+' '+y+') rotate('+(T.angle-p.angle)+')'};
+    const e=p.shape==='ELLIPSE'?el(g,'ellipse',{...attrs,rx:w/2,ry:h/2}):
+      el(g,'rect',{...attrs,x:-w/2,y:-h/2,rx:p.shape==='OVAL'?Math.min(w,h)/2:p.corner*scale,width:w,height:h});
+    el(e,'title',{},p.ref+' · '+p.net+' · '+pair(p.at)+' mm');
+    if(R.anchors.includes(p.ref)||R.anchors.includes(p.uid)){
+      el(g,'path',{d:'M'+(x-6)+' '+y+'h12 M'+x+' '+(y-6)+'v12',stroke:'#a5c5c7'});
+      el(g,'text',{x:x+17,y:y+4,fill:'#a5c5c7','font-size':12},p.ref);
+    }
+  }
+  if(planned)for(const r of rows){
+    if(r.probe.side!==face || !r.selected || mode(r)==='KEEP')continue;
+    const [x,y]=xy(r.probe.at),[u,v]=xy(r.selected.at);
+    el(g,'circle',{cx:x,cy:y,r:6,stroke:'#b0c4c8',fill:'none','stroke-dasharray':'2 2'});
+    const d=Math.hypot(x-u,y-v);
+    if(d>26){
+      const vx=(u-x)/d,vy=(v-y)/d;
+      el(g,'path',{d:'M'+(x+vx*9)+' '+(y+vy*9)+' Q'+((x+u)/2-vy*18)+' '+((y+v)/2+vx*18)+' '+(u-vx*17)+' '+(v-vy*17),
+        stroke:'#fdd895','stroke-width':r===current?2.7:1.6,'stroke-dasharray':'5 4',fill:'none','marker-end':'url(#arrow)'});
+    }
+  }
+  const labels=[];
+  for(const r of [...rows].sort((l,r)=>Number(l===current)-Number(r===current))){
+    const p=r.probe;if(p.side!==face)continue;
+    const [x,y]=xy(planned&&r.selected?r.selected.at:p.at);
+    const col=planned?color[mode(r)]:r.hit.code==='OK'?color.KEEP:r.hit.code==='MARGIN'?color.REWIRE:color.NONE;
+    const group=el(g,'g',{class:'pick',tabindex:'0',role:'button','aria-label':p.channel+' '+p.net});
+    group.onclick=()=>focus(r,true);group.onkeydown=e=>{if(e.key==='Enter')focus(r,true)};
+    const mark=r===current;
+    if(mark)el(group,'circle',{cx:x,cy:y,r:22,fill:col+'22',stroke:'#ffffff','stroke-width':1.6,'stroke-dasharray':'3 3'});
+    el(group,'circle',{cx:x,cy:y,r:13,fill:'#112832d6',stroke:col,'stroke-width':2.8});
+    const hit=planned?!!r.selected:r.hit.code==='OK';
+    el(group,'path',{d:hit?'M'+(x-5)+' '+y+'h10 M'+x+' '+(y-5)+'v10':'M'+(x-4)+' '+(y-4)+'l8 8 m0 -8l-8 8',stroke:col,'stroke-width':2.1});
+    let msg=p.channel+' '+p.net;
+    if(msg.length>16)msg=msg.slice(0,15)+'…';
+    const w=msg.length*8.7+16;
+    const lx=Math.max(w/2+4,Math.min(796-w/2,x));
+    let ly=y<=220?y-38:y+38;
+    if(labels.some(([a,b,k])=>Math.abs(a-lx)<(k+w)/2+2&&Math.abs(b-ly)<26))ly=2*y-ly;
+    if(ly<14||ly>432)ly=2*y-ly;
+    if(rows.length<=30||mark||zoom>2){
+      labels.push([lx,ly,w]);
+      el(group,'rect',{x:lx-w/2,y:ly-12,width:w,height:24,rx:5,fill:mark?col:'#0f2731',stroke:col,'stroke-opacity':mark?1:.35});
+      el(group,'text',{x:lx,y:ly+5,fill:mark?'#132a34':'#f3ffff','font-weight':600,'font-size':14,'text-anchor':'middle'},msg);
+    }
+    el(group,'title',{},p.channel+' · '+p.net+' / '+(planned?action[mode(r)]:D.messages[r.hit.code]));
+  }
+  $('scale').textContent='TOP VIEW · '+sideName(face)+' · '+fmt(zoom,1)+'×';
+  $('legend').replaceChildren();
+  const legend=planned?[[color.KEEP,'保留'],[color.REWIRE,'旧孔换线'],[color.DRILL,'新孔'],[color.NONE,'未覆盖']]:
+    [[color.KEEP,'原针通过'],[color.REWIRE,'余量不足'],[color.NONE,'落点异常'],['#caa466','新版测试盘']];
+  for(const [col,txt] of legend){
+    const k=node($('legend'),'span','','key');const dot=node(k,'i','','dot');dot.style.setProperty('--color',col);node(k,'span',txt);
+  }
+}
+function show(){map();table();info()}
+function switchMode(next){
+  planned=next;$('old').setAttribute('aria-pressed',String(!next));$('new').setAttribute('aria-pressed',String(next));map()
+}
+function magnify(s){const m=Math.max(1,Math.min(12,zoom*s));dx*=m/zoom;dy*=m/zoom;zoom=m;if(m===1)dx=dy=0;map()}
+$('old').onclick=()=>switchMode(false);$('new').onclick=()=>switchMode(true);
+$('plus').onclick=()=>magnify(1.45);$('minus').onclick=()=>magnify(1/1.45);
+$('reset').onclick=()=>magnify(0);$('print').onclick=()=>window.print();
+$('search').oninput=table;$('filter').onchange=table;
+$('face').onchange=e=>{face=e.target.value;map()};
+let drag;
+svg.onpointerdown=e=>{if(!e.target.closest('.pick')){drag=[e.clientX,e.clientY,dx,dy];svg.setPointerCapture(e.pointerId)}};
+svg.onpointermove=e=>{if(drag){const z=svg.getScreenCTM().a;dx=drag[2]+(e.clientX-drag[0])/z;dy=drag[3]+(e.clientY-drag[1])/z;map()}};
+svg.onpointerup=svg.onpointercancel=()=>drag=null;
+function note(text){node($('method'),'p',text,'muted')}
+note('配准　'+R.anchors.join(' / ')+'　旋转 '+fmt(T.angle,2)+'°，平移 '+pair([T.tx,T.ty])+' mm，最大残差 '+fmt(T.residual,5)+' mm。两面均从 PCB 顶面俯视。');
+note('接触　针尖直径 '+R.tip_diameter_mm+' mm，径向误差 '+R.tolerance_mm+' mm，最小针距 '+R.pitch_mm+' mm，最小新旧孔距 '+R.min_drill_mm+' mm，禁入区 '+R.keepouts.length+' 个。');
+note('求解　'+S.candidates+' 个候选，'+S.edges+' 条冲突边，'+S.components+' 个独立分组，搜索 '+S.nodes+' 个节点。'+(S.optimal?'最优性仅限于本次离散候选集。':'达到节点上限，最优性未证实。'));
+note('针表复读　'+V.checked+' 针，复核 '+V.pairs+' 对距离，最小针距 '+fmt(V.min_pitch_mm)+' mm，最小接触余量 '+fmt(V.min_margin_mm)+' mm。'+(V.valid?'已选针复核通过。':V.errors.join('；')));
+note('原孔撤针　'+(V.retire.join('、')||'无')+'。未覆盖必测通道　'+(V.missing.join('、')||'无')+'。');
+note('限制　只检查所选焊盘与显式约束。未核对元件高度、真实阻焊成品、接线通断或弹针行程。请先断电核线、试装复验。');
+for(const w of new Set([...D.old.warnings,...D.new.warnings]))note(w);
+
+// List the physical sockets once, even for cyclic rewirings or retired pins.
+function buildSheet(){
+  const complete=D.status==='REUSE'||D.status==='MODIFY';
+  const fields=complete?['核对','孔位','测试面','夹具 X / Y (mm)','原通道与网络','建议通道与网络','新版焊盘','动作']:
+    ['核对','通道','目标网络','原针情况','待复核事项'];
+  for(const field of fields)node($('columns'),'th',field);
+  let total=0,done=0;
+  function progress(){$('progress').textContent='已核对 '+done+' / '+total+' 项'}
+  function row(cells,kind){
+    const tr=node($('items'),'tr','');
+    const box=node(node(tr,'td',''),'input','');
+    box.type='checkbox';box.setAttribute('aria-label','已核对 '+cells[0]+' '+cells.at(-1));
+    box.onchange=()=>{done+=box.checked?1:-1;progress()};total++;
+    cells.forEach((value,i)=>node(tr,'td',value,i===cells.length-1?kind:''));
+  }
+  const channel=p=>p?p.channel+' / '+p.net:'—';
+  const xy=at=>at.map(x=>fmt(x)).join(' / ');
+  if(complete){
+    $('sheetTitle').textContent='逐孔核对 · 从 PCB 顶面俯视';
+    $('sheetNote').textContent='旧孔按原通道编号。先核对每个旧孔上的接线和撤针项，再核对新增位置。以下坐标按原夹具坐标系列出，显示到 0.001 mm。';
+    const sockets=new Map(rows.filter(r=>r.selected?.source).map(r=>[r.selected.source,r.selected]));
+    for(const {probe:p} of rows){
+      const o=sockets.get(p.channel);
+      row([p.channel,sideName(p.side),xy(p.at),channel(p),channel(o),o?.ref||o?.pad||'—',o?action[o.action]:'撤针'],
+        !o?'bad':o.action==='KEEP'?'good':'warn');
+    }
+    let n=0;
+    for(const {selected:o} of rows)if(o?.action==='DRILL'){
+      row(['新增 '+(++n),sideName(o.side),xy(o.at),'—',channel(o),o.ref||o.pad,'新孔'],'blue');
+    }
+    $('sheetFoot').textContent='复核参考 · 定位 '+R.anchors.join(' / ')+'。原针撤下 '+V.retire.length+' 个，未覆盖选测通道 '+(rows.filter(r=>!r.selected).map(r=>r.probe.channel).join('、')||'无')+'。请按实物复核阻焊开窗、元件高度、行程与接线通断。此清单不作钻孔文件。';
+  }else{
+    $('sheetTitle').textContent='问题清单 · 暂停改针';
+    $('sheetNote').className='warning';
+    $('sheetNote').textContent='方案未通过全部检查或搜索未完成。此处只列出需要确认的问题，不生成逐孔改针清单。';
+    for(const r of rows.filter(r=>!r.selected||r.hit.code!=='OK')){
+      row([r.probe.channel,r.probe.net,D.messages[r.hit.code],r.selected?'原针异常，待整体验证':r.reasons.map(k=>D.messages[k]).join('、')||'无合格落点'],'bad');
+    }
+    if(!S.optimal)row(['全部','—','搜索未完成','调整约束或提高搜索上限后重试'],'warn');
+    for(const message of V.errors)row(['复读','—','输出复核失败',message],'bad');
+    $('sheetFoot').textContent='未覆盖的必测通道 '+(V.missing.join('、')||'无')+'。请修正后重新运行检查。';
+  }
+  progress();
+}
+$('listSwitch').onclick=()=>{
+  if(!$('columns').children.length)buildSheet();
+  const open=document.body.classList.toggle('listmode');
+  $('checklist').hidden=!open;$('listSwitch').textContent=open?'返回对照图':'核对清单';
+  $('listSwitch').setAttribute('aria-pressed',String(open));window.scrollTo(0,0);
+};
+$('sheetPrint').onclick=()=>window.print();
+show();
+
+</script>
+</body></html>

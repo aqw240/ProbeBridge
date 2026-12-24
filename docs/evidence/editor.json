@@ -1,0 +1,164 @@
+[
+  {
+    "case": "base",
+    "sha256_lf": "e1483107040dd694f033edf20031c790457d8ee3bd2c19dc9d447fdfd321d513",
+    "editor": "4.1.126",
+    "validation": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "mode": "strict",
+    "pads": 19,
+    "max_center_delta_mm": 0.00086022,
+    "duplicate_observations": 0,
+    "mismatches": 0,
+    "drc": 0,
+    "session": "closed"
+  },
+  {
+    "case": "rotate",
+    "sha256_lf": "e0961042ecae8709e065b7289458f7d1c0dbd2d936db1bea3eea203b68e91553",
+    "editor": "4.1.126",
+    "validation": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "mode": "strict",
+    "pads": 19,
+    "max_center_delta_mm": 0.0012311,
+    "duplicate_observations": 0,
+    "mismatches": 0,
+    "drc": 0,
+    "session": "closed"
+  },
+  {
+    "case": "eco",
+    "sha256_lf": "a3c707ffc17811cf55306abc6ae312aed44071cd16a210c75eac153f8aa2b451",
+    "editor": "4.1.126",
+    "validation": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "mode": "strict",
+    "pads": 21,
+    "max_center_delta_mm": 0.00086022,
+    "duplicate_observations": 0,
+    "mismatches": 0,
+    "drc": 0,
+    "session": "closed"
+  },
+  {
+    "case": "crowded",
+    "sha256_lf": "daca422c7f8c3314b06bc2ab366a729cf883ffa2e8ddd827f91e0e4a836cf400",
+    "editor": "4.1.126",
+    "validation": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "mode": "strict",
+    "pads": 20,
+    "max_center_delta_mm": 0.00086022,
+    "duplicate_observations": 0,
+    "mismatches": 0,
+    "drc": 0,
+    "session": "closed"
+  },
+  {
+    "case": "blocked",
+    "sha256_lf": "ea7a2361a08ce2c5939f9d7c4bdd237d566b86ba3192b59d45356f6af361acdd",
+    "editor": "4.1.126",
+    "validation": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "mode": "strict",
+    "pads": 18,
+    "max_center_delta_mm": 0.00086022,
+    "duplicate_observations": 0,
+    "mismatches": 0,
+    "drc": 0,
+    "session": "closed"
+  },
+  {
+    "case": "prev",
+    "sha256_lf": "060f66e818ec176347ba46fffa491a649d67daad050437975385feec9c7761e5",
+    "editor": "4.1.126",
+    "validation": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "mode": "strict",
+    "pads": 131,
+    "max_center_delta_mm": 0.00176782,
+    "duplicate_observations": 0,
+    "mismatches": 0,
+    "drc": 0,
+    "session": "closed"
+  },
+  {
+    "case": "next",
+    "sha256_lf": "5bb185705f699b6ef1f432328b14dd7ddaf63f9c6818c3913739e069fc803ad6",
+    "editor": "4.1.126",
+    "validation": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "mode": "strict",
+    "pads": 195,
+    "max_center_delta_mm": 0.00175363,
+    "duplicate_observations": 0,
+    "mismatches": 0,
+    "drc": 0,
+    "session": "closed"
+  },
+  {
+    "case": "eprj3-example",
+    "sha256_lf": "1677ee414708664f24042834c198720596552db914db84eb6ede23cc14b973b2",
+    "editor": "4.1.126",
+    "validation": {
+      "error": 0,
+      "warning": 5,
+      "info": 2,
+      "byCode": {
+        "SCHEMA_REQUIRED": 5,
+        "CRLF_DETECTED": 1,
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "mode": "legacy",
+    "pads": 25,
+    "max_center_delta_mm": 0.00164247,
+    "duplicate_observations": 24,
+    "mismatches": 0,
+    "drc": 2,
+    "session": "closed"
+  }
+]

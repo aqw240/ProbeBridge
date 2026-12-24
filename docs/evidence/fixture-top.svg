@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="76mm" height="56.000000007999994mm" viewBox="0 0 76 56.000000007999994" font-family="monospace" font-size="1.75">
+<rect width="100%" height="100%" fill="white"/>
+<text x="3" y="4">PROBEBRIDGE / TOP / TOP VIEW / MODIFY</text>
+<text x="3" y="7.5">CHECK ONLY • PRINT 100% • NOT DRILL DATA</text>
+<polyline points="5.000000,44.000000 59.000000,44.000000 59.000000,12.000000 5.000000,12.000000 5.000000,44.000000" fill="none" stroke="#334155" stroke-width=".16"/>
+<circle cx="7.9999999943999995" cy="41.000000013599994" r="0.9999999938999999" fill="none" stroke="#64748b" stroke-width=".12"/>
+<path d="M6.9999999943999995 41.000000013599994h2 M7.9999999943999995 40.000000013599994v2" stroke="#64748b" stroke-width=".1"/>
+<circle cx="56.0000000064" cy="41.000000013599994" r="0.9999999938999999" fill="none" stroke="#64748b" stroke-width=".12"/>
+<path d="M55.0000000064 41.000000013599994h2 M56.0000000064 40.000000013599994v2" stroke="#64748b" stroke-width=".1"/>
+<circle cx="7.9999999943999995" cy="15.000000019799995" r="0.9999999938999999" fill="none" stroke="#64748b" stroke-width=".12"/>
+<path d="M6.9999999943999995 15.000000019799995h2 M7.9999999943999995 14.000000019799995v2" stroke="#64748b" stroke-width=".1"/>
+<g stroke="#126f63" fill="none" stroke-width=".12"><circle cx="15.0" cy="21.000000007999994" r="0.2"/><path d="M14.3 21.000000007999994h1.4 M15.0 20.300000007999994v1.4"/><title>P01</title></g>
+<g stroke="#b05212" fill="none" stroke-width=".12"><circle cx="35.0" cy="21.000000007999994" r="0.2"/><path d="M34.3 21.000000007999994h1.4 M35.0 20.300000007999994v1.4"/><title>P02</title></g>
+<g stroke="#b05212" fill="none" stroke-width=".12"><circle cx="25.0" cy="21.000000007999994" r="0.2"/><path d="M24.3 21.000000007999994h1.4 M25.0 20.300000007999994v1.4"/><title>P03</title></g>
+<g stroke="#126f63" fill="none" stroke-width=".12"><circle cx="45.0" cy="21.000000007999994" r="0.2"/><path d="M44.3 21.000000007999994h1.4 M45.0 20.300000007999994v1.4"/><title>P04</title></g>
+<path d="M14.5 33.500000007999994l1 1 m-1 0l1 -1" stroke="#bf3745" stroke-width=".15"/>
+<g stroke="#3252c9" fill="none" stroke-width=".12"><circle cx="19.0" cy="34.000000007999994" r="0.2"/><path d="M18.3 34.000000007999994h1.4 M19.0 33.30000000799999v1.4"/><title>P05</title></g>
+<path d="M24.5 33.500000007999994l1 1 m-1 0l1 -1" stroke="#bf3745" stroke-width=".15"/>
+<g stroke="#3252c9" fill="none" stroke-width=".12"><circle cx="29.0" cy="34.000000007999994" r="0.2"/><path d="M28.3 34.000000007999994h1.4 M29.0 33.30000000799999v1.4"/><title>P06</title></g>
+<path d="M34.5 33.500000007999994l1 1 m-1 0l1 -1" stroke="#bf3745" stroke-width=".15"/>
+<g stroke="#3252c9" fill="none" stroke-width=".12"><circle cx="39.0" cy="34.000000007999994" r="0.2"/><path d="M38.3 34.000000007999994h1.4 M39.0 33.30000000799999v1.4"/><title>P07</title></g>
+<g stroke="#126f63" fill="none" stroke-width=".12"><circle cx="45.0" cy="34.000000007999994" r="0.2"/><path d="M44.3 34.000000007999994h1.4 M45.0 33.30000000799999v1.4"/><title>P08</title></g>
+<path d="M4 51.000000007999994v-2m0 1h10m0 -1v2" stroke="black" stroke-width=".15"/>
+<text x="16" y="50.700000007999996">10 mm   + probe   × remove</text>
+</svg>

@@ -1,0 +1,87 @@
+{
+  "version": "1.0.0",
+  "cases": {
+    "rotate": {
+      "status": "REUSE",
+      "exit_code": 0,
+      "greedy": 8,
+      "covered": 8,
+      "missing": [],
+      "checked_pairs": 28,
+      "plan_sha256_lf": "6c2368bc008b13569bc8ae9ac24d7d608013b57e7faa6074b7c5c46e5c0346f8"
+    },
+    "eco": {
+      "status": "MODIFY",
+      "exit_code": 0,
+      "greedy": 8,
+      "covered": 8,
+      "missing": [],
+      "checked_pairs": 28,
+      "plan_sha256_lf": "f96e4fddab6947039179e897da8032d4507aaa5202d7eb035585fda8194d8b14"
+    },
+    "crowded": {
+      "status": "MODIFY",
+      "exit_code": 0,
+      "greedy": 7,
+      "covered": 8,
+      "missing": [],
+      "checked_pairs": 28,
+      "plan_sha256_lf": "dd44b9ae98c8b6b0cbf9b9530d14b3c32e887786b4d82d7534b4c3569b4143e4"
+    },
+    "blocked": {
+      "status": "BLOCKED",
+      "exit_code": 2,
+      "greedy": 5,
+      "covered": 6,
+      "missing": [
+        "P04",
+        "P08"
+      ],
+      "checked_pairs": 15,
+      "plan_sha256_lf": "34e94152c5b009b47a705c632698aff4d4ed8f2c0afbb064f5aea37f8ba2863c"
+    },
+    "no_rewire": {
+      "status": "BLOCKED",
+      "exit_code": 2,
+      "greedy": 6,
+      "covered": 6,
+      "missing": [
+        "P02",
+        "P03"
+      ],
+      "checked_pairs": 15,
+      "plan_sha256_lf": "53fb983fe114ab119d7b2bd1953f2f8a44dc4186c0b638a1dfd489328a44b392"
+    },
+    "limited": {
+      "status": "REVIEW",
+      "exit_code": 2,
+      "greedy": 8,
+      "covered": 8,
+      "missing": [],
+      "checked_pairs": 28,
+      "plan_sha256_lf": "f96e4fddab6947039179e897da8032d4507aaa5202d7eb035585fda8194d8b14"
+    }
+  },
+  "altered_net": [
+    "P02 网络或面与需求不符"
+  ],
+  "strict_reuse": {
+    "rotate": 0,
+    "eco": 2
+  },
+  "input_sha256_lf": {
+    "examples/base/base.eprj3": "8f4fa8dd9b42258c9cca2e854df9114067b2dbfa92c7c66cff52b4311d1cd9f1",
+    "examples/base/pcb/Lamp-base.epcb2": "e1483107040dd694f033edf20031c790457d8ee3bd2c19dc9d447fdfd321d513",
+    "examples/blocked/blocked.eprj3": "36dd49920c7cf7cfaf4bd3296d97782652d838c07e10ff0e92ca6b8fe655e394",
+    "examples/blocked/pcb/Lamp-blocked.epcb2": "ea7a2361a08ce2c5939f9d7c4bdd237d566b86ba3192b59d45356f6af361acdd",
+    "examples/crowded/crowded.eprj3": "14370dd53a1c68f7cd9a409ae510a7aeff3533d7124e04c1b79f7f869a584936",
+    "examples/crowded/pcb/Lamp-crowded.epcb2": "daca422c7f8c3314b06bc2ab366a729cf883ffa2e8ddd827f91e0e4a836cf400",
+    "examples/eco/eco.eprj3": "0aff2d9d2561a8fede2a6ec51d9cd39c627dd4bb91d4a379181d81d7f8a0c3cb",
+    "examples/eco/pcb/Lamp-eco.epcb2": "a3c707ffc17811cf55306abc6ae312aed44071cd16a210c75eac153f8aa2b451",
+    "examples/fixture.csv": "8ecd2741b9e2cbca2b0dc96abd264fbe111f5c7c9c170d8f7c0df58da0499cd1",
+    "examples/rotate/pcb/Lamp-rotate.epcb2": "e0961042ecae8709e065b7289458f7d1c0dbd2d936db1bea3eea203b68e91553",
+    "examples/rotate/rotate.eprj3": "d35ddc89c35f0322f2196eabce33051e824dacccc4ce1f3056923bd13f325cb8",
+    "examples/rules.json": "92bbdf67a28fc9129716b23fff03b8d39c5e99505e1f8b54749e206476c3bec0"
+  },
+  "inputs_unchanged": true
+}

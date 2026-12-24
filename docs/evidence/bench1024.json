@@ -1,0 +1,17 @@
+{
+  "channels": 1024,
+  "greedy": 512,
+  "joint": 1024,
+  "conflicts": 512,
+  "components": 512,
+  "verified_pairs": 523776,
+  "optimal": true,
+  "repeat": 5,
+  "python": "3.13.13",
+  "median_ms": {
+    "read_and_prepare": 101.22,
+    "solve": 21.04,
+    "export_verify": 244.35,
+    "total": 364.53
+  }
+}
