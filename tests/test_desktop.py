@@ -7,6 +7,24 @@ from probebridge.board import load_board
 
 
 class DesktopTests(unittest.TestCase):
+    def test_readback_uses_open_report_and_rejects_swaps(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app = Desktop(tmp)
+            v = app.start("eco")["value"]
+            out = app.analyze(v["rows"], v["settings"])["value"]
+            path = Path(out["directory"]) / "plan.csv"
+            result = app._verify_file(path)
+            self.assertTrue(result["valid"] and result["complete"])
+            self.assertEqual(result["pairs"], 28)
+            swapped = Path(tmp) / "误改.csv"
+            swapped.write_text(
+                path.read_text(encoding="utf-8-sig").replace("VBAT,", "GND,"), encoding="utf-8"
+            )
+            self.assertFalse(app._verify_file(swapped)["valid"])
+            app.start("manual")
+            with self.assertRaises(ValueError):
+                app._verify_file(path)
+
     def test_standalone_session(self):
         with tempfile.TemporaryDirectory() as tmp:
             app = Desktop(tmp)

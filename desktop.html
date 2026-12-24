@@ -42,7 +42,11 @@ footer>div{min-width:0}footer .row{flex-shrink:0}#base{display:block;max-width:4
 #msg{background:#fff0e9;color:#922e24;border-left:4px solid #bd5140;margin:12px 0;padding:9px 14px;border-radius:5px;overflow-wrap:anywhere}
 #result{position:fixed;inset:0;z-index:10;background:white}#result nav{height:60px;padding:10px 18px;justify-content:space-between}
 iframe{border:none;width:100%;height:calc(100vh - 60px);display:block}
-#result small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45vw;direction:rtl;text-align:left}
+#result small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:34vw;direction:rtl;text-align:left;min-width:0}
+#result button,#result nav .row{flex-shrink:0}
+#readback{max-width:570px;width:88vw;overflow-wrap:anywhere}
+#outcome{padding:12px;margin:14px 0;border-radius:7px;color:#006953;background:#e4f6ef}
+#outcome.fail{color:#9a2925;background:#fff0ec}#problems{max-height:45vh;overflow:auto;white-space:pre-wrap;line-height:1.9}
 [hidden],#samples[hidden]{display:none!important}
 @media(max-width:1050px){main{padding:17px 17px 100px}.cols{grid-template-columns:302px 1fr;gap:10px}.panel{padding:13px}.sub,small{font-size:12px}.file{padding:9px 8px}#samples button{padding:11px}#samples b{font-size:14px}td{padding:5px 2px}.hint{padding:9px}.btn{padding:10px 17px}}
 body:has(#result:not([hidden])){overflow:hidden}
@@ -102,8 +106,10 @@ dialog td:last-child{white-space:nowrap}dialog button{border:1px solid #cbd9df!i
 </section></div>
 </main>
 <footer><div><b id="state">正在准备…</b><small id="base"></small></div><div class="row"><button data-pick="folder">更改保存位置</button><button class="btn" id="go" disabled>开始检查　→</button></div></footer>
-<section id="result" hidden><nav><button id="back">←　返回调整</button><small id="directory"></small><div class="row"><button id="open">浏览器打开</button><button class="btn" id="folder">查看结果文件</button></div></nav>
+<section id="result" hidden><nav><button id="back">←　返回调整</button><small id="directory"></small><div class="row"><button id="recheck">复验改针表</button><button id="open">浏览器打开</button><button class="btn" id="folder">查看结果文件</button></div></nav>
 <iframe sandbox="allow-scripts allow-modals" title="针桥复核报告"></iframe></section>
+<dialog id="readback"><div class="spread"><h2>改针表独立复验</h2><button id="hideCheck">关闭</button></div>
+<div id="outcome"></div><div id="problems"></div><p class="hint">以打开报告时的工程、针表和约束为准。只复验所选 CSV 的几何和网络，不改写文件或替换报告。工程有改动时请返回重新检查。</p></dialog>
 <dialog id="chooser">
 <div class="spread"><h2>焊盘清单 · 从工程取点</h2><button id="dismiss">完成</button></div>
 <p class="hint">基准点应为两版位置关系不变的同名定位点。普通焊盘须确认未装件、可接触，加入针表后仍要核对实际孔位。图元编号可悬停查看。</p>
@@ -205,6 +211,21 @@ $('go').onclick=()=>run(async()=>{
   $('result').hidden=false;edited=false;
 });
 $('back').onclick=()=>{$('result').hidden=true};
+$('hideCheck').onclick=()=>$('readback').close();
+$('recheck').onclick=()=>run(async()=>{
+  const text=$('outcome');text.className='fail';$('problems').textContent='';
+  try{
+    const v=await call('recheck');if(v===null)return;
+    const ok=v.valid&&v.complete;
+    if(ok)text.className='';
+    text.textContent=v.file+' · '+(ok?'已通过几何和覆盖复验':'未通过复验')+' · '+v.checked+' 针 / '+v.pairs+' 对';
+    const lines=[...v.errors];
+    if(v.missing.length)lines.unshift('未覆盖必测通道 '+v.missing.join('、'));
+    if(ok)lines.push('最小针距 '+(v.min_pitch_mm?.toFixed(3)??'—')+' mm　最小余量 '+(v.min_margin_mm?.toFixed(3)??'—')+' mm');
+    $('problems').textContent=lines.join('\n');
+  }catch(e){text.textContent='无法复验 · '+e.message}
+  $('readback').showModal();
+});
 $('open').onclick=()=>run(()=>call('reveal','report'));
 $('folder').onclick=()=>run(()=>call('reveal','folder'));
 let catalogue=[];

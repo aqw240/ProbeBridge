@@ -51,12 +51,41 @@ footer{padding:18px 1px 25px;color:var(--muted);font-size:12px}.soft{font-size:1
 @media(max-width:1040px){.workspace{grid-template-columns:1fr}.table-wrap{max-height:315px}.cards{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr);row-gap:14px}#map{height:clamp(275px,52vw,440px)}}
 @media(max-width:620px){.stats strong{font-size:23px}.stats span{display:block}.logo small,header .muted,header .version{display:none}.head{padding:10px}.legend{gap:9px}td,th{padding:8px 6px}td:first-child,th:first-child{padding-left:10px}body{font-size:13px}.stats>div:nth-child(3){border:none}header>div{height:55px}#map{height:64vw}.tools button{padding:3px 7px}.flex{gap:6px}.intro{padding:15px 0}}
 @media print{body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}.tools,.filters,header button{display:none}header>div{height:45px}.workspace{display:block}.table-wrap{max-height:none;overflow:visible}#map{height:300px}.cards{display:flex}.panel{break-inside:avoid}th{position:static}td,th{padding:4px 12px}main{padding:0}.panel{margin-bottom:10px}}
+.summary-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#listSwitch{border-color:#7dafa9;background:#fff;color:#006658;font-weight:600}
+.listmode .workspace,.listmode .detail,.listmode .meta{display:none}
+.checklist{padding:20px;margin-bottom:14px}
+.checklist .between{flex-wrap:wrap}.checklist p{margin:7px 0 14px}
+.checklist table{table-layout:auto}.checklist table td,.checklist table th{white-space:normal;max-width:none;overflow-wrap:anywhere;text-align:left}
+.checklist td{padding:10px;font-family:var(--mono),"Microsoft YaHei UI",sans-serif}
+.checklist th{position:static;padding:9px 10px}.checklist tr{cursor:default}
+.checklist input{accent-color:var(--aqua);width:17px;height:17px;vertical-align:middle}
+.checklist tr:has(input:checked){background:#eff9f5}
+.checklist .scroll{overflow-x:auto;margin:9px -5px}
+.checklist .warning{padding:14px;background:#fff0e3;color:#8a4210;border-radius:8px}
+.checklist .fine{margin:14px 0 0;color:#526779;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:760px){.checklist{padding:12px}.checklist table{min-width:715px}.summary-actions{gap:8px}#gate{font-size:13px}}
+@media print{
+  #listSwitch,.checklist button,.checklist .transient{display:none}
+  .listmode .stats{display:none}.listmode .intro{padding:10px 0}
+  .listmode .panel{break-inside:auto;overflow:visible;box-shadow:none;border:none;padding:0}
+  .checklist table{min-width:0;font-size:9pt}.checklist thead{display:table-header-group}
+  .checklist .scroll{overflow:visible}.checklist tr{break-inside:avoid}
+  .checklist table td,.checklist table th{font-size:9pt;padding:6px 4px}
+}
 </style></head>
 <body>
 <header><div><div class="flex logo"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#70dfbe" stroke-width="3"><path d="M4 25V14L16 6l12 8v11M4 16h24M16 6v18"/><circle cx="4" cy="25" r="2"/><circle cx="16" cy="25" r="2"/><circle cx="28" cy="25" r="2"/></g></svg>针桥 <small>PROBEBRIDGE</small></div><div class="flex"><small class="version">离线报告　v@@VERSION@@</small><button id="print">打印报告</button></div></div></header>
 <main>
-<div class="between intro"><div><h1>改版针床复核</h1><p class="muted mono" id="files"></p></div><div id="gate"></div></div>
+<div class="between intro"><div><h1>改版针床复核</h1><p class="muted mono" id="files"></p></div><div class="summary-actions"><div id="gate"></div><button id="listSwitch" aria-pressed="false">核对清单</button></div></div>
 <section class="stats panel" id="stats" aria-label="检查摘要"></section>
+<section class="panel checklist" id="checklist" hidden>
+  <div class="between"><h2 id="sheetTitle">逐孔核对</h2><div class="flex"><small id="progress" class="transient" aria-live="polite"></small><button id="sheetPrint">打印清单</button></div></div>
+  <p class="muted" id="sheetNote"></p>
+  <div class="scroll"><table><thead><tr id="columns"></tr></thead><tbody id="items"></tbody></table></div>
+  <p class="fine" id="sheetFoot"></p>
+  <p class="fine transient">勾选只在当前页面临时保留。刷新、重新生成或关闭报告后会清空，勾选不会改变检查结论。</p>
+</section>
 <div class="workspace">
 <section class="panel"><div class="head between"><h2>落点对照图</h2><div class="flex">
 <div class="modes"><button id="old" aria-pressed="true">原针投影</button><button id="new" aria-pressed="false">改针方案</button></div>

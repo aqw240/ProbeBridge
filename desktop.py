@@ -19,6 +19,7 @@ from probebridge.board import load_board
 from probebridge.config import COLUMNS, Rules, read_fixture, safe_cell
 from probebridge.contact import prepare
 from probebridge.records import InputError
+from probebridge.verify import verify
 
 HERE = Path(__file__).resolve().parent
 SAMPLES = HERE / "examples"
@@ -82,6 +83,7 @@ class Desktop:
         self._folder = Path(output) if output else APP_ROOT / "针桥结果"
         self._paths = {}
         self._last = None
+        self._checked = None
         self._window = None
         self._lock = Lock()
 
@@ -107,6 +109,7 @@ class Desktop:
             raise InputError("未知示例")
         self._paths = {}
         self._last = None
+        self._checked = None
         if case != "manual":
             self._paths = {
                 "old": SAMPLES / "base/base.eprj3",
@@ -213,11 +216,35 @@ class Desktop:
             (out / "fixture.csv").write_bytes(table.read_bytes())
             (out / "rules.json").write_bytes(config.read_bytes())
         self._last = out
+        self._checked = problem
         return dict(
             status=data["status"],
             directory=str(out),
             html=(out / "report.html").read_text(encoding="utf-8"),
         )
+
+    def _verify_file(self, path):
+        if self._checked is None:
+            raise InputError("请先生成本次报告")
+        result = verify(self._checked, path)
+        result["file"] = Path(path).name
+        return result
+
+    @guarded
+    def recheck(self):
+        """Use the same in-memory boards and constraints as the open report."""
+        import webview
+
+        if self._last is None:
+            raise InputError("请先生成本次报告")
+        selected = self._window.create_file_dialog(
+            webview.FileDialog.OPEN,
+            directory=str(self._last),
+            file_types=("改针方案 (*.csv)",),
+        )
+        if not selected:
+            return None
+        return self._verify_file(selected[0] if isinstance(selected, (list, tuple)) else selected)
 
     @guarded
     def reveal(self, target):

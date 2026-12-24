@@ -64,7 +64,8 @@ def verify(problem: Problem, path):
     checked_pairs = 0
     for row in read_csv(path, FIELDS):
         for key in TEXT_KEYS:
-            row[key] = row[key].removeprefix("'")
+            if row[key].startswith("'") and safe_cell(row[key][1:]) == row[key]:
+                row[key] = row[key][1:]
         ch, action, source = row["channel"], row["action"], row["old_socket"]
         if ch not in probes or ch in active:
             raise InputError(f"针表含未知或重复通道 {ch}")

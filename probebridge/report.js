@@ -177,4 +177,56 @@ note('针表复读　'+V.checked+' 针，复核 '+V.pairs+' 对距离，最小�
 note('原孔撤针　'+(V.retire.join('、')||'无')+'。未覆盖必测通道　'+(V.missing.join('、')||'无')+'。');
 note('限制　只检查所选焊盘与显式约束。未核对元件高度、真实阻焊成品、接线通断或弹针行程。请先断电核线、试装复验。');
 for(const w of new Set([...D.old.warnings,...D.new.warnings]))note(w);
+
+// List the physical sockets once, even for cyclic rewirings or retired pins.
+function buildSheet(){
+  const complete=D.status==='REUSE'||D.status==='MODIFY';
+  const fields=complete?['核对','孔位','测试面','夹具 X / Y (mm)','原通道与网络','建议通道与网络','新版焊盘','动作']:
+    ['核对','通道','目标网络','原针情况','待复核事项'];
+  for(const field of fields)node($('columns'),'th',field);
+  let total=0,done=0;
+  function progress(){$('progress').textContent='已核对 '+done+' / '+total+' 项'}
+  function row(cells,kind){
+    const tr=node($('items'),'tr','');
+    const box=node(node(tr,'td',''),'input','');
+    box.type='checkbox';box.setAttribute('aria-label','已核对 '+cells[0]+' '+cells.at(-1));
+    box.onchange=()=>{done+=box.checked?1:-1;progress()};total++;
+    cells.forEach((value,i)=>node(tr,'td',value,i===cells.length-1?kind:''));
+  }
+  const channel=p=>p?p.channel+' / '+p.net:'—';
+  const xy=at=>at.map(x=>fmt(x)).join(' / ');
+  if(complete){
+    $('sheetTitle').textContent='逐孔核对 · 从 PCB 顶面俯视';
+    $('sheetNote').textContent='旧孔按原通道编号。先核对每个旧孔上的接线和撤针项，再核对新增位置。以下坐标按原夹具坐标系列出，显示到 0.001 mm。';
+    const sockets=new Map(rows.filter(r=>r.selected?.source).map(r=>[r.selected.source,r.selected]));
+    for(const {probe:p} of rows){
+      const o=sockets.get(p.channel);
+      row([p.channel,sideName(p.side),xy(p.at),channel(p),channel(o),o?.ref||o?.pad||'—',o?action[o.action]:'撤针'],
+        !o?'bad':o.action==='KEEP'?'good':'warn');
+    }
+    let n=0;
+    for(const {selected:o} of rows)if(o?.action==='DRILL'){
+      row(['新增 '+(++n),sideName(o.side),xy(o.at),'—',channel(o),o.ref||o.pad,'新孔'],'blue');
+    }
+    $('sheetFoot').textContent='复核参考 · 定位 '+R.anchors.join(' / ')+'。原针撤下 '+V.retire.length+' 个，未覆盖选测通道 '+(rows.filter(r=>!r.selected).map(r=>r.probe.channel).join('、')||'无')+'。请按实物复核阻焊开窗、元件高度、行程与接线通断。此清单不作钻孔文件。';
+  }else{
+    $('sheetTitle').textContent='问题清单 · 暂停改针';
+    $('sheetNote').className='warning';
+    $('sheetNote').textContent='方案未通过全部检查或搜索未完成。此处只列出需要确认的问题，不生成逐孔改针清单。';
+    for(const r of rows.filter(r=>!r.selected||r.hit.code!=='OK')){
+      row([r.probe.channel,r.probe.net,D.messages[r.hit.code],r.selected?'原针异常，待整体验证':r.reasons.map(k=>D.messages[k]).join('、')||'无合格落点'],'bad');
+    }
+    if(!S.optimal)row(['全部','—','搜索未完成','调整约束或提高搜索上限后重试'],'warn');
+    for(const message of V.errors)row(['复读','—','输出复核失败',message],'bad');
+    $('sheetFoot').textContent='未覆盖的必测通道 '+(V.missing.join('、')||'无')+'。请修正后重新运行检查。';
+  }
+  progress();
+}
+$('listSwitch').onclick=()=>{
+  if(!$('columns').children.length)buildSheet();
+  const open=document.body.classList.toggle('listmode');
+  $('checklist').hidden=!open;$('listSwitch').textContent=open?'返回对照图':'核对清单';
+  $('listSwitch').setAttribute('aria-pressed',String(open));window.scrollTo(0,0);
+};
+$('sheetPrint').onclick=()=>window.print();
 show();
