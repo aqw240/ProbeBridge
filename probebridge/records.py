@@ -1,4 +1,5 @@
 """Read JLCEDA Pro folder projects without executing project content."""
+
 from __future__ import annotations
 
 import json
@@ -63,8 +64,18 @@ def documents(file: Path) -> dict[tuple[str, str], dict[tuple[str, str], Atom]]:
         # Only materialise geometry and lookup records required for the audit.
         if doc[0] not in ("PCB", "FOOTPRINT"):
             continue
-        if kind not in {"META", "PAD", "ATTR", "PAD_NET", "COMPONENT", "POLY",
-                        "LINE", "NET", "CANVAS", "VIA"}:
+        if kind not in {
+            "META",
+            "PAD",
+            "ATTR",
+            "PAD_NET",
+            "COMPONENT",
+            "POLY",
+            "LINE",
+            "NET",
+            "CANVAS",
+            "VIA",
+        }:
             continue
         key, ticket = meta.get("id"), meta.get("ticket", 0)
         if not isinstance(key, str) or not key or type(ticket) is not int:
@@ -76,8 +87,7 @@ def documents(file: Path) -> dict[tuple[str, str], dict[tuple[str, str], Atom]]:
             latest[doc][slot] = rank, Atom(value, line)
         elif rank == prev[0] and prev[1].data != value:
             raise InputError(f"{file.name}:{line} 同版本图元冲突 {key}")
-    return {d: {k: a for k, (_, a) in items.items() if a.data != ""}
-            for d, items in latest.items()}
+    return {d: {k: a for k, (_, a) in items.items() if a.data != ""} for d, items in latest.items()}
 
 
 def open_pcb(path: str | Path, pcb: str | None = None):

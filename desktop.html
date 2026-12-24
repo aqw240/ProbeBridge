@@ -45,6 +45,16 @@ iframe{border:none;width:100%;height:calc(100vh - 60px);display:block}
 #result small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45vw;direction:rtl;text-align:left}
 [hidden],#samples[hidden]{display:none!important}
 @media(max-width:1050px){main{padding:17px 17px 100px}.cols{grid-template-columns:302px 1fr;gap:10px}.panel{padding:13px}.sub,small{font-size:12px}.file{padding:9px 8px}#samples button{padding:11px}#samples b{font-size:14px}td{padding:5px 2px}.hint{padding:9px}.btn{padding:10px 17px}}
+body:has(#result:not([hidden])){overflow:hidden}
+body:has(#result:not([hidden]))>main,body:has(#result:not([hidden]))>header,body:has(#result:not([hidden]))>footer{visibility:hidden}
+.file>div:first-child{flex:1}.file .sm{flex-shrink:0}
+dialog{border:none;padding:22px;border-radius:15px;color:#132839;width:min(1010px,94vw);box-shadow:0 25px 85px #14293235}
+dialog::backdrop{background:#10263478}dialog table{table-layout:auto;font-size:13px}
+dialog td,dialog th{padding:6px 8px;text-align:left!important}dialog td{font-family:Consolas,"Microsoft YaHei UI",sans-serif;overflow-wrap:anywhere}
+dialog td:last-child{white-space:nowrap}dialog button{border:1px solid #cbd9df!important;color:#006f60!important;font:13px "Microsoft YaHei UI"!important;padding:5px 8px!important}
+#lookup{max-height:52vh;overflow:auto}#query{flex:1}#counter{min-width:100px}
+#padNote{padding:9px 0;color:#007361}#lookup button+button{margin-left:5px}
+@media(max-height:890px){header{height:52px}main{padding-top:13px}.intro{margin-bottom:12px}h1{font-size:21px}#samples button{padding:9px 14px}#samples{margin-bottom:12px}.panel{padding:13px 16px}.file{padding:6px 10px;display:flex;align-items:center}.file p{display:inline-block;margin-left:10px;font-size:13px;vertical-align:middle;max-width:135px}.file small:last-child{display:block}hr{margin:10px 0}.step{margin-bottom:7px}.params{margin:7px 0;gap:6px 10px}.params input{padding:4px 7px}footer{min-height:60px;padding:9px 28px}.btn{padding:9px 22px}.hint{margin:7px 0}td{padding:4px 3px}}
 </style></head>
 <body>
 <header><div class="row mark"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#70dfbe" stroke-width="3"><path d="M4 25V14L16 6l12 8v11M4 16h24M16 6v18"/><circle cx="4" cy="25" r="2"/><circle cx="16" cy="25" r="2"/><circle cx="28" cy="25" r="2"/></g></svg>针桥 <span>PROBEBRIDGE</span></div>
@@ -61,7 +71,7 @@ iframe{border:none;width:100%;height:calc(100vh - 60px);display:block}
 <div id="msg" role="alert" hidden></div>
 <div class="cols">
 <section class="panel">
-<h2 class="step"><span class="seq">01</span>对比工程</h2>
+<div class="spread step"><h2><span class="seq">01</span>对比工程</h2><button class="sm" id="pads">查焊盘 / 选点</button></div>
 <div class="spread file"><div><small>旧版 · 夹具坐标基准</small><p id="old">请选择旧版文件</p><small id="oldInfo"></small></div><button class="sm" data-pick="old">选择旧版</button></div>
 <div class="spread file"><div><small>新版 · 待检查</small><p id="new">请选择新版文件</p><small id="newInfo"></small></div><button class="sm" data-pick="new">选择新版</button></div>
 <div class="sub">支持 .eprj3 和单板 .epcb2。多板工程请直接选择目标 .epcb2。</div>
@@ -94,6 +104,13 @@ iframe{border:none;width:100%;height:calc(100vh - 60px);display:block}
 <footer><div><b id="state">正在准备…</b><small id="base"></small></div><div class="row"><button data-pick="folder">更改保存位置</button><button class="btn" id="go" disabled>开始检查　→</button></div></footer>
 <section id="result" hidden><nav><button id="back">←　返回调整</button><small id="directory"></small><div class="row"><button id="open">浏览器打开</button><button class="btn" id="folder">查看结果文件</button></div></nav>
 <iframe sandbox="allow-scripts allow-modals" title="针桥复核报告"></iframe></section>
+<dialog id="chooser">
+<div class="spread"><h2>焊盘清单 · 从工程取点</h2><button id="dismiss">完成</button></div>
+<p class="hint">基准点应为两版位置关系不变的同名定位点。普通焊盘须确认未装件、可接触，加入针表后仍要核对实际孔位。图元编号可悬停查看。</p>
+<div class="row"><select id="which"><option value="old">旧版工程</option><option value="new">新版工程</option></select><input type="search" id="query" placeholder="输网络名、编号或图元 ID"><select id="type"><option value="all">全部焊盘</option><option value="hole">含孔焊盘</option><option value="test">测试焊盘</option><option value="usable">可选表贴焊盘</option></select><small id="counter"></small></div>
+<div id="padNote"></div>
+<div id="lookup"><table><thead><tr><th>焊盘</th><th>网络</th><th>类别</th><th>面</th><th>X / mm</th><th>Y / mm</th><th>操作</th></tr></thead><tbody id="landList"></tbody></table></div>
+</dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -106,7 +123,7 @@ async function run(fn){
   if(busy)return;busy=true;note('');$('state').textContent='正在处理…';
   document.querySelectorAll('button').forEach(b=>b.disabled=true);
   try{await fn();$('state').textContent='每次检查保存到独立文件夹'}
-  catch(e){$('result').hidden=true;note(e.message||String(e));$('state').textContent='请检查输入后重试'}
+  catch(e){$('result').hidden=true;if($('chooser').open)$('chooser').close();note(e.message||String(e));$('state').textContent='请检查输入后重试'}
   finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}
 }
 async function call(name,...args){
@@ -179,16 +196,60 @@ document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>run(async()=>{
   else if(kind==='fixture'){setRows(v);changed();hint('已导入针表，请核实测试面和坐标方向。',true)}
   else setInputs(v,edited)
 }));
-$('add').onclick=()=>{addRow(['P'+String($('rows').rows.length+1).padStart(2,'0'),'','','','top',1,0]);changed();$('grid').scrollTop=$('grid').scrollHeight};
+$('add').onclick=()=>{addRow([nextId(),'','','','top',1,0]);changed();$('grid').scrollTop=$('grid').scrollHeight};
 document.querySelector('main').addEventListener('input',e=>{if(e.target.id!=='confirm')changed()});
 $('go').onclick=()=>run(async()=>{
   if(active==='manual'&&!$('confirm').checked)throw Error('请先核对针表、基准点与参数，并勾选核对框。');
   const v=await call('analyze',getRows(),getRules());$('directory').textContent=v.directory;
-  $('directory').title=v.directory;document.querySelector('iframe').srcdoc=v.html;
+  $('directory').title=v.directory;document.querySelector('iframe').srcdoc=v.html.replace('</head>','<style>header{display:none}.intro{padding:12px 0}.stats{padding:10px 0}main{padding:0 20px}</style></head>');
   $('result').hidden=false;edited=false;
 });
 $('back').onclick=()=>{$('result').hidden=true};
 $('open').onclick=()=>run(()=>call('reveal','report'));
 $('folder').onclick=()=>run(()=>call('reveal','folder'));
+let catalogue=[];
+function nextId(){
+  const ids=new Set(getRows().map(r=>r[0]));
+  let n=1;while(ids.has('P'+String(n).padStart(2,'0')))n++;
+  return 'P'+String(n).padStart(2,'0')
+}
+function toggleName(field,key){
+  const list=new Set(names(field));if(list.has(key))list.delete(key);else list.add(key);
+  $(field).value=[...list].join(', ');changed();return list.has(key)
+}
+function refreshList(){
+  const key=$('query').value.toLowerCase().trim(),type=$('type').value;
+  const shown=catalogue.filter(p=>(type==='all'||p[type])&&[p.ref,p.net,p.uid].join(' ').toLowerCase().includes(key));
+  $('counter').textContent=shown.length+' 个匹配'+(shown.length>200?' · 显示前 200':'');
+  $('landList').replaceChildren();
+  const anchors=new Set(names('anchors')),extras=new Set(names('extra_pads'));
+  for(const p of shown.slice(0,200)){
+    const tr=$('landList').insertRow();
+    for(const s of [p.ref||p.uid,p.net||'—',p.hole?'孔':p.test?'TEST':'普通',{top:'顶',bottom:'底',multi:'多层'}[p.side],p.x,p.y])tr.insertCell().textContent=s;
+    tr.title=p.uid+(p.mask===null?' · 需确认默认阻焊扩展':'');
+    const td=tr.insertCell();
+    function option(text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=()=>{fn();refreshList()};td.append(b)}
+    if(p.datum)option(anchors.has(p.name)?'撤销基准':'设为基准',()=>{
+      const add=toggleName('anchors',p.name);$('padNote').textContent=p.name+(add?' 已加入基准':' 已移出基准')+'。当前 '+names('anchors').length+' 个基准。'
+    });
+    if(p.usable&&!p.test)option(extras.has(p.name)?'取消批准':'批准测试',()=>{
+      if(!extras.has(p.name)&&!window.confirm('确认 '+p.name+' 在相关版本上允许落针？请先确认阻焊、装配与可接触性。'))return;
+      const ok=toggleName('extra_pads',p.name);$('padNote').textContent=p.name+(ok?' 已批准，可用于选针。':' 已移出批准清单。')
+    });
+    if(p.usable&&$('which').value==='old'&&(p.test||extras.has(p.name)))option('加入针表',()=>{
+      if(getRows().some(r=>r[4]===p.side&&Math.hypot(Number(r[2])-p.x,Number(r[3])-p.y)<0.00001)){
+        $('padNote').textContent=p.name+' 的坐标已在针表中。';return
+      }
+      const ch=nextId();addRow([ch,p.net,p.x,p.y,p.side,1,0]);changed();$('padNote').textContent=ch+' 已加入 '+p.net+'。请核对通道与原孔。'
+    });
+  }
+}
+function openList(){run(async()=>{
+  catalogue=await call('catalogue',$('which').value);refreshList();
+  $('padNote').textContent='仅列出前 200 个匹配项，可用搜索缩小范围。';
+  if(!$('chooser').open)$('chooser').showModal();
+})}
+$('pads').onclick=()=>{$('which').value=$('oldInfo').textContent?'old':'new';$('query').value='';$('type').value='all';openList()};
+$('query').oninput=refreshList;$('which').onchange=openList;$('type').onchange=refreshList;$('dismiss').onclick=()=>$('chooser').close();
 window.addEventListener('pywebviewready',()=>start('eco'));
 </script></body></html>

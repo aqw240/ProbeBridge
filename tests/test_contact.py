@@ -11,16 +11,21 @@ ROOT = Path(__file__).resolve().parents[1] / "examples"
 
 
 def example(case, **changes):
-    return prepare(load_board(ROOT / "base"), load_board(ROOT / case),
-                   read_fixture(ROOT / "fixture.csv"),
-                   replace(Rules.load(ROOT / "rules.json"), **changes))
+    return prepare(
+        load_board(ROOT / "base"),
+        load_board(ROOT / case),
+        read_fixture(ROOT / "fixture.csv"),
+        replace(Rules.load(ROOT / "rules.json"), **changes),
+    )
 
 
 class ContactTests(unittest.TestCase):
     def test_eco(self):
         p = example("eco")
-        self.assertEqual([v.code for v in p.hits.values()],
-                         "OK WRONG_NET WRONG_NET OK MARGIN MISS MARGIN OK".split())
+        self.assertEqual(
+            [v.code for v in p.hits.values()],
+            "OK WRONG_NET WRONG_NET OK MARGIN MISS MARGIN OK".split(),
+        )
         self.assertEqual(p.hits["P02"].actual, "GND")
         self.assertEqual(p.hits["P03"].actual, "VBAT")
         self.assertAlmostEqual(p.hits["P05"].margin, -0.1)
@@ -39,9 +44,11 @@ class ContactTests(unittest.TestCase):
     def test_no_unsafe_fallback(self):
         p = example("rotate")
         pad = p.old.lookup("T1")
+
         def check(**change):
             board = replace(p.old, pads=[replace(pad, **change)])
             return Surface(board, p.rules).evaluate(pad.at, "top", pad.net, None).code
+
         self.assertEqual(check(mask=None), "MASK")
         self.assertEqual(check(mask=-0.45), "MARGIN")
         self.assertEqual(check(special=True), "SPECIAL")

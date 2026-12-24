@@ -1,4 +1,5 @@
 """Rigid registration, clearance and deterministic 2-D spatial hashing (mm)."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -48,20 +49,21 @@ def fit(before: dict[str, Point], after: dict[str, Point], limit: float) -> Alig
     def centered(points):
         cx, cy = (sum(axis) / n for axis in zip(*points.values()))
         coords = [(points[k][0] - cx, points[k][1] - cy) for k in before]
-        xx = sum(x*x for x, _ in coords)
-        xy = sum(x*y for x, y in coords)
-        yy = sum(y*y for _, y in coords)
-        if xx + yy < EPS or xx*yy - xy*xy <= 1e-6 * (xx + yy)**2:
+        xx = sum(x * x for x, _ in coords)
+        xy = sum(x * y for x, y in coords)
+        yy = sum(y * y for _, y in coords)
+        if xx + yy < EPS or xx * yy - xy * xy <= 1e-6 * (xx + yy) ** 2:
             raise InputError("定位基准共线或过于集中，无法排除镜像")
         return (cx, cy), coords
 
     a, src = centered(before)
     b, dst = centered(after)
-    dot = sum(x*u + y*v for (x, y), (u, v) in zip(src, dst))
-    cross = sum(x*v - y*u for (x, y), (u, v) in zip(src, dst))
+    dot = sum(x * u + y * v for (x, y), (u, v) in zip(src, dst))
+    cross = sum(x * v - y * u for (x, y), (u, v) in zip(src, dst))
     pairs = [(x, y, u, v) for (x, y), (u, v) in zip(src, dst)]
-    if (sum(x*u for x, y, u, v in pairs) * sum(y*v for x, y, u, v in pairs)
-            <= sum(x*v for x, y, u, v in pairs) * sum(y*u for x, y, u, v in pairs)):
+    if sum(x * u for x, y, u, v in pairs) * sum(y * v for x, y, u, v in pairs) <= sum(
+        x * v for x, y, u, v in pairs
+    ) * sum(y * u for x, y, u, v in pairs):
         raise InputError("检测到镜像或基准对应错误，停止计算")
     angle = degrees(atan2(cross, dot))
     ax, ay = rotate(a, angle)
@@ -75,6 +77,7 @@ def fit(before: dict[str, Point], after: dict[str, Point], limit: float) -> Alig
 
 class Grid:
     """Index points. Callers still apply the exact distance predicate."""
+
     def __init__(self, pitch):
         self.pitch = pitch
         self.cells = {}

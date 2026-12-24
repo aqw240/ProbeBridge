@@ -41,6 +41,7 @@ class SolverTests(TestCase):
 
     def test_required_before_optional(self):
         from probebridge.config import Zone
+
         p = example("crowded", keepouts=(Zone("top", (6, 22, 7, 24)),))
         p.probes[0] = replace(p.probes[0], required=False)
         result = solve(prepare(p.old, p.new, p.probes, p.rules))
@@ -62,15 +63,29 @@ class SolverTests(TestCase):
                 for j in range(rng.randrange(1, 4)):
                     at = rng.randrange(6), rng.randrange(5)
                     name = f"{k}/{j}"
-                    choices[k].append(Option(k, probe.net, "top", at, at, name, name,
-                                              "DRILL" if j else "KEEP", "", 0.2, j))
+                    choices[k].append(
+                        Option(
+                            k,
+                            probe.net,
+                            "top",
+                            at,
+                            at,
+                            name,
+                            name,
+                            "DRILL" if j else "KEEP",
+                            "",
+                            0.2,
+                            j,
+                        )
+                    )
             prob = replace(p, probes=probes, choices=choices)
             actual = solve(prob)
             best = ZERO
             for assignment in product(*([None, *opts] for opts in choices.values())):
                 picks = [o for o in assignment if o]
-                if any(dist(a.at, b.at) < prob.rules.pitch_mm - EPS
-                       for a, b in combinations(picks, 2)):
+                if any(
+                    dist(a.at, b.at) < prob.rules.pitch_mm - EPS for a, b in combinations(picks, 2)
+                ):
                     continue
                 objective = ZERO
                 for a, o in zip(probes, assignment):

@@ -3,6 +3,7 @@
 Each pair has a tempting first choice which blocks the second probe. This is
 an algorithm stress test, not a measurement of typical production yield.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -27,8 +28,9 @@ from probebridge.verify import verify, write_plan
 
 
 def write(path, data):
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2)+"\n",
-                    encoding="utf-8", newline="\n")
+    path.write_text(
+        json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
 
 
 def packed(obj):
@@ -63,31 +65,59 @@ def stress_board(folder, pairs, revised):
 
     cols = math.ceil(math.sqrt(pairs))
     rows = math.ceil(pairs / cols)
-    width, height = cols*13+12, rows*6+12
+    width, height = cols * 13 + 12, rows * 6 + 12
     add("DOCHEAD", {**templates["DOCHEAD"], "uuid": pcb})
     add("META", {**templates["META"], "title": name}, "META")
     add("CANVAS", templates["CANVAS"], "CANVAS")
     add("POLY", {**templates["POLY"], "path": ["R", 0, mil(height), mil(width), mil(height), 0, 0]})
-    for i, (x, y) in enumerate(((3, 3), (width-3, 3), (3, height-3)), 1):
+    for i, (x, y) in enumerate(((3, 3), (width - 3, 3), (3, height - 3)), 1):
         key = f"H{i}"
         add("PAD", {**tpad[key], "centerX": mil(x), "centerY": mil(y)})
     fixture = []
     for i in range(pairs):
         x, y = 11 + i % cols * 13, 9 + i // cols * 6
         for j in (0, 1):
-            k = 2*i+j+1
+            k = 2 * i + j + 1
             net = f"N{k:04}"
-            point = x + j*(1.9 if revised else 4.6)
+            point = x + j * (1.9 if revised else 4.6)
             add("NET", templates["NET"], packed(["NET", net]))
-            add("PAD", {**tpad["T1"], "num": f"T{k}", "netName": net,
-                        "centerX": mil(point), "centerY": mil(y)})
+            add(
+                "PAD",
+                {
+                    **tpad["T1"],
+                    "num": f"T{k}",
+                    "netName": net,
+                    "centerX": mil(point),
+                    "centerY": mil(y),
+                },
+            )
             if revised and not j:
-                add("PAD", {**tpad["T1"], "num": f"B{k}", "netName": net,
-                            "centerX": mil(x-3.2), "centerY": mil(y)})
-                add("LINE", {**templates["LINE"], "layerId": 1, "netName": net,
-                             "startX": mil(x-3.2), "startY": mil(y), "endX": mil(x), "endY": mil(y)})
+                add(
+                    "PAD",
+                    {
+                        **tpad["T1"],
+                        "num": f"B{k}",
+                        "netName": net,
+                        "centerX": mil(x - 3.2),
+                        "centerY": mil(y),
+                    },
+                )
+                add(
+                    "LINE",
+                    {
+                        **templates["LINE"],
+                        "layerId": 1,
+                        "netName": net,
+                        "startX": mil(x - 3.2),
+                        "startY": mil(y),
+                        "endX": mil(x),
+                        "endY": mil(y),
+                    },
+                )
             fixture.append([f"P{k:04}", net, round(point, 3), y, "top", 1, 0])
-    (root / "pcb" / f"{name}.epcb2").write_text("\n".join(lines)+"\n", encoding="utf-8", newline="\n")
+    (root / "pcb" / f"{name}.epcb2").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8", newline="\n"
+    )
     if not revised:
         with (folder / "fixture.csv").open("w", encoding="utf-8", newline="") as f:
             writer = csv.writer(f, lineterminator="\n")
@@ -102,23 +132,46 @@ def benchmark(folder, pairs=64, repeat=3):
     times = []
     for _ in range(repeat):
         start = time.perf_counter()
-        problem = prepare(load_board(folder/"prev"), load_board(folder/"next"),
-                          read_fixture(folder/"fixture.csv"), Rules.load(folder/"rules.json"))
+        problem = prepare(
+            load_board(folder / "prev"),
+            load_board(folder / "next"),
+            read_fixture(folder / "fixture.csv"),
+            Rules.load(folder / "rules.json"),
+        )
         built = time.perf_counter()
         opt = solve(problem)
         solved = time.perf_counter()
         write_plan(folder / "plan.csv", opt)
         check = verify(problem, folder / "plan.csv")
         done = time.perf_counter()
-        if (not opt.optimal or len(opt.greedy) != pairs or len(opt.selected) != 2 * pairs
-                or not check["complete"] or not check["valid"]):
+        if (
+            not opt.optimal
+            or len(opt.greedy) != pairs
+            or len(opt.selected) != 2 * pairs
+            or not check["complete"]
+            or not check["valid"]
+        ):
             raise RuntimeError("stress validation failed")
-        times.append([1000*t for t in (built-start, solved-built, done-solved, done-start)])
-    result = dict(channels=2*pairs, greedy=len(opt.greedy), joint=len(opt.selected),
-                  conflicts=opt.edges, components=opt.components, verified_pairs=check["pairs"],
-                  optimal=opt.optimal, repeat=repeat, python=sys.version.split()[0],
-                  median_ms=dict(zip(["read_and_prepare", "solve", "export_verify", "total"],
-                                     [round(statistics.median(col), 2) for col in zip(*times)])))
+        times.append(
+            [1000 * t for t in (built - start, solved - built, done - solved, done - start)]
+        )
+    result = dict(
+        channels=2 * pairs,
+        greedy=len(opt.greedy),
+        joint=len(opt.selected),
+        conflicts=opt.edges,
+        components=opt.components,
+        verified_pairs=check["pairs"],
+        optimal=opt.optimal,
+        repeat=repeat,
+        python=sys.version.split()[0],
+        median_ms=dict(
+            zip(
+                ["read_and_prepare", "solve", "export_verify", "total"],
+                [round(statistics.median(col), 2) for col in zip(*times)],
+            )
+        ),
+    )
     write(folder / "benchmark.json", result)
     return result
 

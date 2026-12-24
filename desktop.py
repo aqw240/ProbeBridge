@@ -1,4 +1,5 @@
 """Optional offline desktop interface. No HTTP service, no arbitrary file API."""
+
 from __future__ import annotations
 
 import csv
@@ -15,13 +16,15 @@ from threading import Lock
 from probebridge import __version__
 from probebridge.__main__ import CASES, encode, generate
 from probebridge.board import load_board
-from probebridge.config import COLUMNS, Rules, read_fixture
+from probebridge.config import COLUMNS, Rules, read_fixture, safe_cell
 from probebridge.contact import prepare
 from probebridge.records import InputError
 
 HERE = Path(__file__).resolve().parent
 SAMPLES = HERE / "examples"
-APP_ROOT = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else HERE / "build"
+APP_ROOT = (
+    Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else HERE / "build"
+)
 
 
 def guarded(fn):
@@ -35,12 +38,15 @@ def guarded(fn):
             return {"error": str(exc)}
         finally:
             self._lock.release()
+
     return call
 
 
 def fixture_rows(path):
-    return [[p.channel, p.net, *p.at, p.side, int(p.required), int(p.locked)]
-            for p in read_fixture(path)]
+    return [
+        [p.channel, p.net, *p.at, p.side, int(p.required), int(p.locked)]
+        for p in read_fixture(path)
+    ]
 
 
 def defaults():
@@ -54,12 +60,21 @@ def proposed(old, new):
     index = Counter(p.ref for p in old.pads)
     target = Counter(p.ref for p in new.pads)
     holes = {p.ref for p in new.pads if p.hole_mm > 0}
-    anchors = [p.ref for p in old.pads if p.hole_mm > 0 and p.ref in holes
-               and p.ref and index[p.ref] == target[p.ref] == 1 and not p.net]
+    anchors = [
+        p.ref
+        for p in old.pads
+        if p.hole_mm > 0
+        and p.ref in holes
+        and p.ref
+        and index[p.ref] == target[p.ref] == 1
+        and not p.net
+    ]
     tests = [p for p in old.pads if p.test and p.net and not p.drilled and p.side != "multi"]
     tests.sort(key=lambda p: (p.side, -p.at[1], p.at[0], p.ref))
-    return anchors, [[f"P{i:02}", p.net, round(p.at[0], 6), round(p.at[1], 6),
-                      p.side, 1, 0] for i, p in enumerate(tests, 1)]
+    return anchors, [
+        [f"P{i:02}", p.net, round(p.at[0], 6), round(p.at[1], 6), p.side, 1, 0]
+        for i, p in enumerate(tests, 1)
+    ]
 
 
 class Desktop:
@@ -75,8 +90,13 @@ class Desktop:
         boards = {}
         for side, path in self._paths.items():
             b = boards[side] = load_board(path)
-            state["files"][side] = dict(file=path.name, count=len(b.pads), pcb=b.file,
-                tests=sum(int(p.test) for p in b.pads), actual=str(path))
+            state["files"][side] = dict(
+                file=path.name,
+                count=len(b.pads),
+                pcb=b.file,
+                tests=sum(int(p.test) for p in b.pads),
+                actual=str(path),
+            )
         if "old" in boards and "new" in boards:
             state["settings"]["anchors"], state["rows"] = proposed(boards["old"], boards["new"])
         return state
@@ -88,7 +108,10 @@ class Desktop:
         self._paths = {}
         self._last = None
         if case != "manual":
-            self._paths = {"old": SAMPLES / "base/base.eprj3", "new": SAMPLES / case / f"{case}.eprj3"}
+            self._paths = {
+                "old": SAMPLES / "base/base.eprj3",
+                "new": SAMPLES / case / f"{case}.eprj3",
+            }
         state = self._setup()
         if case != "manual":
             state["settings"] = json.loads((SAMPLES / "rules.json").read_text(encoding="utf-8"))
@@ -98,13 +121,19 @@ class Desktop:
     @guarded
     def choose(self, kind):
         import webview
+
         file_types = {
-            "old": "EDA 工程或单板 (*.eprj3;*.epcb2)", "new": "EDA 工程或单板 (*.eprj3;*.epcb2)",
-            "fixture": "针表 (*.csv)", "rules": "检查规则 (*.json)"}
+            "old": "EDA 工程或单板 (*.eprj3;*.epcb2)",
+            "new": "EDA 工程或单板 (*.eprj3;*.epcb2)",
+            "fixture": "针表 (*.csv)",
+            "rules": "检查规则 (*.json)",
+        }
         if kind == "folder":
             selected = self._window.create_file_dialog(webview.FileDialog.FOLDER)
         else:
-            selected = self._window.create_file_dialog(webview.FileDialog.OPEN, file_types=(file_types[kind],))
+            selected = self._window.create_file_dialog(
+                webview.FileDialog.OPEN, file_types=(file_types[kind],)
+            )
         if not selected:
             return None
         path = Path(selected[0] if isinstance(selected, (list, tuple)) else selected)
@@ -121,6 +150,45 @@ class Desktop:
         return self._setup()
 
     @guarded
+    def catalogue(self, side):
+        if side not in self._paths:
+            raise InputError("请先选择要查看的工程")
+        board = load_board(self._paths[side])
+        refs = Counter(p.ref for p in board.pads)
+        match = Counter()
+        identities = set()
+        other = "new" if side == "old" else "old"
+        if other in self._paths:
+            pads = load_board(self._paths[other]).pads
+            match = Counter(p.ref for p in pads)
+            identities = {p.uid for p in pads}
+        result = []
+        for p in board.pads:
+            name = (
+                p.ref
+                if p.ref and refs[p.ref] == 1 and "," not in p.ref and "，" not in p.ref
+                else p.uid
+            )
+            common = match[p.ref] == 1 if name != p.uid else name in identities
+            result.append(
+                dict(
+                    name=name,
+                    ref=p.ref,
+                    net=p.net,
+                    uid=p.uid,
+                    x=round(p.at[0], 6),
+                    y=round(p.at[1], 6),
+                    side=p.side,
+                    test=p.test,
+                    hole=p.drilled,
+                    mask=p.mask,
+                    usable=bool(p.net and not p.drilled and not p.special and p.side != "multi"),
+                    datum=bool(common and (not p.drilled or p.hole_mm)),
+                )
+            )
+        return result
+
+    @guarded
     def analyze(self, rows, settings):
         if set(self._paths) != {"old", "new"}:
             raise InputError("请先选好旧版和新版工程")
@@ -135,7 +203,8 @@ class Desktop:
             with table.open("w", encoding="utf-8-sig", newline="") as f:
                 writer = csv.writer(f)
                 writer.writerow(COLUMNS)
-                writer.writerows(rows)
+                for ch, net, *rest in rows:
+                    writer.writerow([safe_cell(ch), safe_cell(net), *rest])
             problem = prepare(old, new, read_fixture(table), Rules.load(config))
             self._folder.mkdir(parents=True, exist_ok=True)
             out = self._folder / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
@@ -144,8 +213,11 @@ class Desktop:
             (out / "fixture.csv").write_bytes(table.read_bytes())
             (out / "rules.json").write_bytes(config.read_bytes())
         self._last = out
-        return dict(status=data["status"], directory=str(out),
-                    html=(out / "report.html").read_text(encoding="utf-8"))
+        return dict(
+            status=data["status"],
+            directory=str(out),
+            html=(out / "report.html").read_text(encoding="utf-8"),
+        )
 
     @guarded
     def reveal(self, target):
@@ -158,19 +230,28 @@ class Desktop:
             os.startfile(str(path))
         else:
             import webbrowser
+
             webbrowser.open(path.as_uri())
         return True
 
 
 def launch():
     import webview
+
+    webview.settings["ALLOW_FILE_URLS"] = False
     bridge = Desktop()
     html = (HERE / "desktop.html").read_text(encoding="utf-8").replace("@@VERSION@@", __version__)
     bridge._window = webview.create_window(
-        "针桥 ProbeBridge · 改版针床复核", html=html, js_api=bridge,
-        width=1220, height=850, min_size=(880, 640),
-        background_color="#eef3f5", text_select=True)
-    webview.start(private_mode=True)
+        "针桥 ProbeBridge · 改版针床复核",
+        html=html,
+        js_api=bridge,
+        width=1220,
+        height=850,
+        min_size=(880, 640),
+        background_color="#eef3f5",
+        text_select=True,
+    )
+    webview.start(private_mode=True, icon=str(HERE / "tools/bridge.ico"))
 
 
 if __name__ == "__main__":

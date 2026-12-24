@@ -1,4 +1,5 @@
 """Resolve free pads and footprint instances to absolute PCB coordinates."""
+
 from __future__ import annotations
 
 import json
@@ -43,7 +44,7 @@ class Pad:
 
     def depth(self, point):
         """Distance inside copper. Ellipses use a safe inscribed circle."""
-        x, y = rotate((point[0]-self.at[0], point[1]-self.at[1]), -self.angle)
+        x, y = rotate((point[0] - self.at[0], point[1] - self.at[1]), -self.angle)
         a, b = self.width / 2, self.height / 2
         if self.shape == "ELLIPSE":
             return min(a, b) - math.hypot(x, y)
@@ -66,7 +67,9 @@ class Board:
     def lookup(self, name):
         matches = [pad for pad in self.pads if name in (pad.ref, pad.uid)]
         if len(matches) != 1:
-            raise InputError(f"{self.file} 中 {name!r} 匹配到 {len(matches)} 个焊盘，请检查编号或使用图元 ID")
+            raise InputError(
+                f"{self.file} 中 {name!r} 匹配到 {len(matches)} 个焊盘，请检查编号或使用图元 ID"
+            )
         return matches[0]
 
 
@@ -95,23 +98,39 @@ def _pad(atom, key, *, ref=None, net=None, comp=None, instance_line=0):
         raise InputError(f"第 {atom.line} 行焊盘形状 {kind} 不支持，拒绝猜测接触范围")
     w, h = mm(land["width"]), mm(land["height"])
     r = mm(land.get("radius", 0))
-    if min(w, h) <= 0 or r < 0 or 2*r > min(w, h) + EPS:
+    if min(w, h) <= 0 or r < 0 or 2 * r > min(w, h) + EPS:
         raise InputError(f"第 {atom.line} 行焊盘尺寸或圆角无效")
     signal = d.get("netName", "") if net is None else net
     if not isinstance(signal, str):
         raise InputError(f"第 {atom.line} 行网络不是文本")
     hole = d.get("hole")
-    hole_mm = mm(hole["width"]) if hole and hole.get("holeType") == "ROUND" else 0
-    return Pad(key, str(d["num"]) if ref is None else ref, signal, (x, y),
-               {1: "top", 2: "bottom", 12: "multi"}[layer], angle, kind, w, h, r,
-               None if mask is None else mm(mask), d.get("padType") == "TEST",
-               hole is not None, bool(d.get("specialPad")), atom.line, hole_mm, instance_line)
+    centered = not d.get("padOffsetX") and not d.get("padOffsetY")
+    hole_mm = mm(hole["width"]) if centered and hole and hole.get("holeType") == "ROUND" else 0
+    return Pad(
+        key,
+        str(d["num"]) if ref is None else ref,
+        signal,
+        (x, y),
+        {1: "top", 2: "bottom", 12: "multi"}[layer],
+        angle,
+        kind,
+        w,
+        h,
+        r,
+        None if mask is None else mm(mask),
+        d.get("padType") == "TEST",
+        hole is not None,
+        bool(d.get("specialPad")),
+        atom.line,
+        hole_mm,
+        instance_line,
+    )
 
 
 def _outline(path):
     if len(path) == 7 and path[0] == "R" and path[5:] == [0, 0]:
         x, y, w, h = map(mm, path[1:5])
-        return [(x, y), (x+w, y), (x+w, y-h), (x, y-h), (x, y)]
+        return [(x, y), (x + w, y), (x + w, y - h), (x, y - h), (x, y)]
     if "L" in path and all(v == "L" or type(v) in (int, float) for v in path):
         coords = [mm(v) for v in path if v != "L"]
         if len(coords) >= 6 and len(coords) % 2 == 0:
@@ -161,14 +180,22 @@ def load_board(path, name=None):
             mapped = nets.get((key, num, local_id), nets.get((key, num, ""), ""))
             if mapped is None:
                 mapped = ""
-            pads.append(_pad(local, key+local_id, ref=f"{ref}.{num}", net=mapped,
-                             comp=atom.data, instance_line=atom.line))
+            pads.append(
+                _pad(
+                    local,
+                    key + local_id,
+                    ref=f"{ref}.{num}",
+                    net=mapped,
+                    comp=atom.data,
+                    instance_line=atom.line,
+                )
+            )
     if not pads or len({p.uid for p in pads}) != len(pads):
         raise InputError(f"{file.name} 未找到焊盘或图元 ID 冲突")
     outline = outlines[0] if len(outlines) == 1 else []
     if not outline:
         warnings.append("未解析单一板框，核对板边与夹具边界。")
-    if any(p.shape == "ELLIPSE" and abs(p.width-p.height) > EPS for p in pads):
+    if any(p.shape == "ELLIPSE" and abs(p.width - p.height) > EPS for p in pads):
         warnings.append("非圆椭圆按内切圆估计接触余量，邻近检查使用外接圆。")
     if any(p.special for p in pads):
         warnings.append("特殊分层焊盘不参与选针。")

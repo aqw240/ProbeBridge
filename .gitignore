@@ -6,4 +6,6 @@ dist/
 *.egg-info/
 *.log
 .pytest_cache/
+.ruff_cache/
+针桥结果/
 .DS_Store

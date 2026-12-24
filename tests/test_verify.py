@@ -10,8 +10,12 @@ from tests.test_contact import example
 
 class ReadbackTests(unittest.TestCase):
     def test_gate(self):
-        for name, status in [("rotate", "REUSE"), ("eco", "MODIFY"),
-                             ("crowded", "MODIFY"), ("blocked", "BLOCKED")]:
+        for name, status in [
+            ("rotate", "REUSE"),
+            ("eco", "MODIFY"),
+            ("crowded", "MODIFY"),
+            ("blocked", "BLOCKED"),
+        ]:
             with self.subTest(case=name), tempfile.TemporaryDirectory() as tmp:
                 p = example(name)
                 s = solve(p)
@@ -31,9 +35,15 @@ class ReadbackTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             p = example("eco")
             target = Path(tmp) / "plan.csv"
-            for column, value in (("net", "BAD"), ("pad_id", "bad"), ("x_mm", "10"),
-                                  ("pcb_x_mm", "2"), ("old_socket", "P01"),
-                                  ("margin_mm", "1"), ("action", "KEEP")):
+            for column, value in (
+                ("net", "BAD"),
+                ("pad_id", "bad"),
+                ("x_mm", "10"),
+                ("pcb_x_mm", "2"),
+                ("old_socket", "P01"),
+                ("margin_mm", "1"),
+                ("action", "KEEP"),
+            ):
                 write_plan(target, solve(p))
                 with target.open(encoding="utf-8-sig", newline="") as f:
                     rows = list(csv.reader(f))

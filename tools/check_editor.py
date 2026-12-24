@@ -3,6 +3,7 @@
 Always use temporary copies, check both CLI and business results, and close
 only the headless session opened here. No edits to the original projects.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -51,8 +52,9 @@ return btoa(s);
 
 
 def run(exe, *args):
-    result = subprocess.run([exe, *args], capture_output=True, encoding="utf-8",
-                            errors="replace", timeout=145)
+    result = subprocess.run(
+        [exe, *args], capture_output=True, encoding="utf-8", errors="replace", timeout=145
+    )
     try:
         response = json.loads(result.stdout)
     except ValueError:
@@ -83,8 +85,12 @@ def cross_check(board, seen):
         pad = index.pop(uid)
         distance = math.dist(pad.at, (x * MM, y * MM))
         delta = abs((pad.angle - angle + 180) % 360 - 180)
-        if (pad.net != net or pad.side != {1:"top", 2:"bottom", 12:"multi"}[layer]
-                or distance > 0.002 or delta > 0.001):
+        if (
+            pad.net != net
+            or pad.side != {1: "top", 2: "bottom", 12: "multi"}[layer]
+            or distance > 0.002
+            or delta > 0.001
+        ):
             raise RuntimeError(f"{ref} ({uid}) differs from editor")
         maximum = max(maximum, distance)
     return round(maximum, 8)
@@ -120,18 +126,26 @@ def check(exe, folder, output, capture=False, legacy=False):
                 data = base64.b64decode(run(exe, *call, "--code", CAPTURE))
                 if data[:8] != b"\x89PNG\r\n\x1a\n":
                     raise RuntimeError("Unexpected screenshot format")
-                (output / (folder.name+".png")).write_bytes(data)
+                (output / (folder.name + ".png")).write_bytes(data)
         finally:
             closed = run(exe, "session", "close", "--session", session, "--destroy")
             if closed.get("status") != "closed":
                 raise RuntimeError("check CLI session cleanup")
     if seen["drc"] and not legacy:
-        raise RuntimeError(f'{folder.name} DRC count: {seen["drc"]}')
-    return dict(case=folder.name, sha256_lf=hashlib.sha256(file.read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
-                editor=seen["version"], validation=validation["summary"],
-                mode="legacy" if legacy else "strict", pads=len(seen["pads"]),
-                max_center_delta_mm=delta, duplicate_observations=observed-len(seen["pads"]),
-                mismatches=0, drc=seen["drc"], session="closed")
+        raise RuntimeError(f"{folder.name} DRC count: {seen['drc']}")
+    return dict(
+        case=folder.name,
+        sha256_lf=hashlib.sha256(file.read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
+        editor=seen["version"],
+        validation=validation["summary"],
+        mode="legacy" if legacy else "strict",
+        pads=len(seen["pads"]),
+        max_center_delta_mm=delta,
+        duplicate_observations=observed - len(seen["pads"]),
+        mismatches=0,
+        drc=seen["drc"],
+        session="closed",
+    )
 
 
 def main():
@@ -157,7 +171,8 @@ def main():
         results.append(row)
         print(json.dumps(row, ensure_ascii=False), flush=True)
         (args.out / "checks.json").write_text(
-            json.dumps(results, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+            json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@
 This is a geometry test board; the names refer to a lamp test harness.
 It is not a power supply or charger design. All dimensions below are mm.
 """
+
 import csv
 import json
 from pathlib import Path
@@ -23,8 +24,9 @@ def compact(obj):
 
 
 def save(path, obj):
-    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n",
-                    encoding="utf-8", newline="\n")
+    path.write_text(
+        json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
 
 
 def build(name, index, angle=0):
@@ -32,13 +34,37 @@ def build(name, index, angle=0):
     (folder / "pcb").mkdir(parents=True, exist_ok=True)
     board, pcb, client = [f"b1dc{index:04x}{n:08x}" for n in (1, 2, 3)]
     title = f"Lamp-{name}"
-    base = dict(uuid=pcb, title=title, board=board, source="", parent_uuid="",
-                version=str(STAMP), updateTime=STAMP)
-    profile = dict(boards={board: dict(uuid=board, title="Coupon", zIndex=1)},
-                   schematics={}, sheets={}, pcbs={pcb: base}, panels={},
-                   blockSymbols={}, simSchematics={}, simulations={})
-    save(folder / f"{name}.eprj3", dict(name=name, format="folder", profile=profile,
-         config=dict(defaultSheet="", settings={}), pcb_count=1, ticket=1, g_ticket=1))
+    base = dict(
+        uuid=pcb,
+        title=title,
+        board=board,
+        source="",
+        parent_uuid="",
+        version=str(STAMP),
+        updateTime=STAMP,
+    )
+    profile = dict(
+        boards={board: dict(uuid=board, title="Coupon", zIndex=1)},
+        schematics={},
+        sheets={},
+        pcbs={pcb: base},
+        panels={},
+        blockSymbols={},
+        simSchematics={},
+        simulations={},
+    )
+    save(
+        folder / f"{name}.eprj3",
+        dict(
+            name=name,
+            format="folder",
+            profile=profile,
+            config=dict(defaultSheet="", settings={}),
+            pcb_count=1,
+            ticket=1,
+            g_ticket=1,
+        ),
+    )
     lines = []
 
     def add(kind, value, key=None):
@@ -60,39 +86,112 @@ def build(name, index, angle=0):
         land = dict(padType=shape, width=mil(size), height=mil(size))
         if shape == "RECT":
             land.update(radius=mil(0.12))
-        hole = dict(holeType="ROUND", width=mil(2), height=mil(2),
-                    cornerRadius=0) if drilled else None
-        add("PAD", prim(layer, netName=net, num=num, centerX=cx, centerY=cy,
-            padAngle=angle, hole=hole, defaultPad=land, specialPad=[],
-            padOffsetX=0, padOffsetY=0, relativeAngle=0, plated=not drilled,
-            padType=func, topSolderExpansion=mil(0.04), bottomSolderExpansion=mil(0.04),
-            topPasteExpansion=-4000, bottomPasteExpansion=-4000, connectMode=None,
-            spokeSpace=None, spokeWidth=None, spokeAngle=None, padLen=0))
+        hole = (
+            dict(holeType="ROUND", width=mil(2), height=mil(2), cornerRadius=0) if drilled else None
+        )
+        add(
+            "PAD",
+            prim(
+                layer,
+                netName=net,
+                num=num,
+                centerX=cx,
+                centerY=cy,
+                padAngle=angle,
+                hole=hole,
+                defaultPad=land,
+                specialPad=[],
+                padOffsetX=0,
+                padOffsetY=0,
+                relativeAngle=0,
+                plated=not drilled,
+                padType=func,
+                topSolderExpansion=mil(0.04),
+                bottomSolderExpansion=mil(0.04),
+                topPasteExpansion=-4000,
+                bottomPasteExpansion=-4000,
+                connectMode=None,
+                spokeSpace=None,
+                spokeWidth=None,
+                spokeAngle=None,
+                padLen=0,
+            ),
+        )
 
     def trace(net, x, y, xx, yy, layer=1):
         a, b = xy(x, y)
         c, d = xy(xx, yy)
-        add("LINE", prim(layer, netName=net, startX=a, startY=b, endX=c,
-                         endY=d, width=mil(0.25)))
+        add("LINE", prim(layer, netName=net, startX=a, startY=b, endX=c, endY=d, width=mil(0.25)))
 
     def label(text, x, y, size=0.82):
         a, b = xy(x, y)
-        add("STRING", prim(3, x=a, y=b, text=text, fontFamily="default",
-            fontSize=mil(size), strokeWidth=mil(0.14), bold=0, italic=0,
-            origin="LEFT_BOTTOM", angle=angle, reverse=False, expansion=0,
-            mirror=False, specialColor=None))
+        add(
+            "STRING",
+            prim(
+                3,
+                x=a,
+                y=b,
+                text=text,
+                fontFamily="default",
+                fontSize=mil(size),
+                strokeWidth=mil(0.14),
+                bold=0,
+                italic=0,
+                origin="LEFT_BOTTOM",
+                angle=angle,
+                reverse=False,
+                expansion=0,
+                mirror=False,
+                specialColor=None,
+            ),
+        )
 
-    add("DOCHEAD", dict(docType="PCB", client=client, uuid=pcb, updateTime=STAMP,
-                        version=str(STAMP), editVersion="2.3.0", user={}))
+    add(
+        "DOCHEAD",
+        dict(
+            docType="PCB",
+            client=client,
+            uuid=pcb,
+            updateTime=STAMP,
+            version=str(STAMP),
+            editVersion="2.3.0",
+            user={},
+        ),
+    )
     add("META", dict(title=title, parent="", source="", board=board, zIndex=None), "META")
-    add("CANVAS", dict(originX=0, originY=0, unit="mm", gridXSize=5, gridYSize=5,
-        snapXSize=5, snapYSize=5, altSnapXSize=1, altSnapYSize=1, gridType="GRID",
-        multiGridType="NONE", multiGridRatio=5, highlightValue=0.5,
-        layerBrightness="NORMAL"), "CANVAS")
+    add(
+        "CANVAS",
+        dict(
+            originX=0,
+            originY=0,
+            unit="mm",
+            gridXSize=5,
+            gridYSize=5,
+            snapXSize=5,
+            snapYSize=5,
+            altSnapXSize=1,
+            altSnapYSize=1,
+            gridType="GRID",
+            multiGridType="NONE",
+            multiGridRatio=5,
+            highlightValue=0.5,
+            layerBrightness="NORMAL",
+        ),
+        "CANVAS",
+    )
     for net in ("", *CHANNELS):
-        add("NET", dict(netType=None, specialColor=None, retLine=True,
-            differentialName=None, isPositiveNet=False, equalLengthGroupName=None),
-            compact(["NET", net]))
+        add(
+            "NET",
+            dict(
+                netType=None,
+                specialColor=None,
+                retLine=True,
+                differentialName=None,
+                isPositiveNet=False,
+                equalLengthGroupName=None,
+            ),
+            compact(["NET", net]),
+        )
     points = [xy(*p) for p in ((0, 0), (54, 0), (54, 32), (0, 32), (0, 0))]
     path = [*points[0], "L", *[v for p in points[1:] for v in p]]
     add("POLY", prim(11, netName="", width=mil(0.1), path=path, polyType="BOARD_OUTLINE"))
@@ -117,8 +216,9 @@ def build(name, index, angle=0):
         x, y = lands[net]
         small = name == "eco" and net == "DISCH"
         layer = 2 if name == "blocked" and net == "STATUS" else 1
-        pad(f"T{i}", net, x, y, 0.52 if small else 1.5, layer,
-            "RECT" if net == "OUT" else "ELLIPSE")
+        pad(
+            f"T{i}", net, x, y, 0.52 if small else 1.5, layer, "RECT" if net == "OUT" else "ELLIPSE"
+        )
         y2 = y - 3.5 if y > 16 else y + 3.5
         pad(f"J{i}", net, x, y2, 0.6, layer, "RECT", "NORMAL")
         trace(net, x, y, x, y2, layer)
@@ -131,7 +231,8 @@ def build(name, index, angle=0):
             lx = 6.5 if net == "VBUS" else 11.5
         label(net, lx, y + 1.7 if y > 16 else y - 2.45)
     (folder / "pcb" / f"{title}.epcb2").write_text(
-        "\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+        "\n".join(lines) + "\n", encoding="utf-8", newline="\n"
+    )
 
 
 if __name__ == "__main__":
@@ -142,6 +243,16 @@ if __name__ == "__main__":
         writer.writerow(["channel", "net", "x_mm", "y_mm", "side", "required", "locked"])
         for i, (net, p) in enumerate(zip(CHANNELS, LANDS), 1):
             writer.writerow([f"P{i:02}", net, *p, "top", 1, 0])
-    save(ROOT / "rules.json", dict(anchors=list(HOLES), max_residual_mm=0.05,
-        tip_diameter_mm=0.4, tolerance_mm=0.15, pitch_mm=2.54, min_drill_mm=1.5,
-        keepouts=[], allow_rewire=True))
+    save(
+        ROOT / "rules.json",
+        dict(
+            anchors=list(HOLES),
+            max_residual_mm=0.05,
+            tip_diameter_mm=0.4,
+            tolerance_mm=0.15,
+            pitch_mm=2.54,
+            min_drill_mm=1.5,
+            keepouts=[],
+            allow_rewire=True,
+        ),
+    )

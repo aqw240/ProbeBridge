@@ -1,4 +1,5 @@
 """Command line interface; all outputs stay on disk, no network calls."""
+
 from __future__ import annotations
 
 import argparse
@@ -28,8 +29,12 @@ def encode(data):
 
 
 def problem_from_args(args):
-    return prepare(load_board(args.old, args.old_pcb), load_board(args.new, args.new_pcb),
-                   read_fixture(args.fixture), Rules.load(args.rules))
+    return prepare(
+        load_board(args.old, args.old_pcb),
+        load_board(args.new, args.new_pcb),
+        read_fixture(args.fixture),
+        Rules.load(args.rules),
+    )
 
 
 @contextmanager
@@ -38,8 +43,11 @@ def staging(folder, sources):
     path = Path(folder)
     path.mkdir(parents=True, exist_ok=True)
     marker = path / ".probebridge"
-    ours = (marker.is_file() and not marker.is_symlink() and
-            marker.read_bytes() == b"ProbeBridge output v1\n")
+    ours = (
+        marker.is_file()
+        and not marker.is_symlink()
+        and marker.read_bytes() == b"ProbeBridge output v1\n"
+    )
     for name in (*OUTPUTS, marker.name):
         dest = path / name
         if dest.is_symlink() or (dest.exists() and (not ours or not dest.is_file())):
@@ -88,31 +96,38 @@ def generate(p, output, sources=()):
 
 def summarize(data, p, args):
     s, check = data["solver"], data["verification"]
-    print(f'{data["status"]}  {p.old.file} → {p.new.file}')
-    print(f'必测 {s["covered"]}/{s["required"]}  ·  贪心 {s["greedy_required"]}/{s["required"]}'
-          f'  ·  原针异常 {sum(h.code != "OK" for h in p.hits.values())}  ·  '
-          f'复读 {check["checked"]} 针 / {check["pairs"]} 对')
+    print(f"{data['status']}  {p.old.file} → {p.new.file}")
+    print(
+        f"必测 {s['covered']}/{s['required']}  ·  贪心 {s['greedy_required']}/{s['required']}"
+        f"  ·  原针异常 {sum(h.code != 'OK' for h in p.hits.values())}  ·  "
+        f"复读 {check['checked']} 针 / {check['pairs']} 对"
+    )
     for row in data["channels"]:
         ch, hit, opt = row["probe"]["channel"], row["hit"], row["selected"]
         if hit["code"] != "OK" or not opt or opt["action"] != "KEEP":
-            info = f'{opt["action"]} {opt["ref"]}' if opt else "未覆盖"
-            print(f'  {ch}  {row["probe"]["net"]}  {WHY[hit["code"]]}  →  {info}')
-    print(f'报告 {Path(args.out) / "report.html"}')
+            info = f"{opt['action']} {opt['ref']}" if opt else "未覆盖"
+            print(f"  {ch}  {row['probe']['net']}  {WHY[hit['code']]}  →  {info}")
+    print(f"报告 {Path(args.out) / 'report.html'}")
     if data["status"] in ("BLOCKED", "REVIEW"):
         return 2
     return 2 if args.require_reuse and data["status"] != "REUSE" else 0
 
 
 def parser():
-    cli = argparse.ArgumentParser(prog="probebridge", description="针桥 · PCB 改版针床复用与错网检查")
+    cli = argparse.ArgumentParser(
+        prog="probebridge", description="针桥 · PCB 改版针床复用与错网检查"
+    )
     cli.add_argument("--version", action="version", version=__version__)
     sub = cli.add_subparsers(dest="command", required=True)
     scan = sub.add_parser("inspect", help="列出 PCB 焊盘、网络与图元定位信息")
     scan.add_argument("project")
     scan.add_argument("--pcb", help="指定 .epcb2 文件名，不带扩展名")
     scan.add_argument("--net")
-    for cmd, text in (("check", "分析改版并导出结果"), ("verify", "复读外部针表并校验"),
-                      ("demo", "运行仓库内的示例")):
+    for cmd, text in (
+        ("check", "分析改版并导出结果"),
+        ("verify", "复读外部针表并校验"),
+        ("demo", "运行仓库内的示例"),
+    ):
         sp = sub.add_parser(cmd, help=text)
         if cmd == "demo":
             sp.add_argument("case", choices=CASES)
@@ -139,8 +154,10 @@ def main(argv=None):
             print(f"{board.file}  {board.uuid}  {len(board.pads)} pads")
             for p in board.pads:
                 if args.net is None or args.net == p.net:
-                    print(f"{p.ref:<12} {p.net:<14} {p.side:<6} {p.at[0]:10.4f} {p.at[1]:10.4f}"
-                          f"  {p.uid}  L{p.line}" + ("  TEST" if p.test else ""))
+                    print(
+                        f"{p.ref:<12} {p.net:<14} {p.side:<6} {p.at[0]:10.4f} {p.at[1]:10.4f}"
+                        f"  {p.uid}  L{p.line}" + ("  TEST" if p.test else "")
+                    )
             return 0
         if args.command == "demo":
             samples = ROOT / "examples"

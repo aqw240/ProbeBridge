@@ -13,8 +13,10 @@ ROOT = Path(__file__).resolve().parents[1] / "examples"
 class GeometryTests(unittest.TestCase):
     def test_rotation(self):
         a, b = (load_board(ROOT / p) for p in ("base", "rotate"))
+
         def anchors(board):
             return {p.ref: p.at for p in board.pads if p.drilled}
+
         t = fit(anchors(a), anchors(b), 0.01)
         self.assertAlmostEqual(t.angle, 90)
         for p in a.pads:
@@ -37,13 +39,13 @@ class GeometryTests(unittest.TestCase):
         self.assertIn("a", g.near((0.2, 2.9), 0.4))
 
     def test_bottom_footprint(self):
-        data = r'''{"type":"DOCHEAD"}||{"docType":"FOOTPRINT","uuid":"fp","client":"1"}|
+        data = r"""{"type":"DOCHEAD"}||{"docType":"FOOTPRINT","uuid":"fp","client":"1"}|
 {"type":"PAD","id":"e1"}||{"num":"5","centerX":16.54,"centerY":9,"padAngle":30,"layerId":1,"defaultPad":{"padType":"RECT","width":15,"height":12},"padType":"NORMAL"}|
 {"type":"DOCHEAD"}||{"docType":"PCB","uuid":"pcb","client":"2"}|
 {"type":"ATTR","id":"x1"}||{"parentId":"x","key":"Footprint","value":"fp"}|
 {"type":"ATTR","id":"x2"}||{"parentId":"x","key":"Designator","value":"TP6"}|
 {"type":"COMPONENT","id":"x"}||{"layerId":2,"angle":90,"x":100,"y":50}|
-{"type":"PAD_NET","id":"[\"PAD_NET\",\"x\",\"5\",\"e1\"]"}||{"padNet":"BUS"}|'''
+{"type":"PAD_NET","id":"[\"PAD_NET\",\"x\",\"5\",\"e1\"]"}||{"padNet":"BUS"}|"""
         with tempfile.TemporaryDirectory() as tmp:
             file = Path(tmp) / "fp.epcb2"
             file.write_text(data, encoding="utf-8")
