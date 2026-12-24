@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="#嘉立创EDA AI生态热身赛  工具生态赛道。针桥 ProbeBridge 对照新旧 PCB，检查旧针床的错网和接触余量，规划改针并独立复验。含真实操作视频和免安装示例报告。">
+<meta name="theme-color" content="#0b2330">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>针桥 ProbeBridge · PCB 改版针床复核 | 项目演示</title>
+<style>
+:root{--ink:#102b38;--faint:#536876;--teal:#00705f;--line:#d3e1e3;--navy:#0b2330;--mint:#7cf1ca}
+*{box-sizing:border-box}html{scroll-padding-top:16px}body{margin:0;background:#eff5f5;color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif}
+header,.top{background:var(--navy);color:white}.wrap{width:min(1370px,93%);margin:auto}.nav,.row,.brand{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.nav{justify-content:space-between;padding:21px 0;border-bottom:1px solid #ffffff24}.brand{gap:11px;color:white;font-size:24px;font-weight:700;line-height:1.2}
+.brand span{color:var(--mint);font:600 14px Consolas,monospace;letter-spacing:1.3px}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:4px}nav a,.top a{color:#d6e9ee}
+button,a{touch-action:manipulation}button{cursor:pointer;font:inherit}button:focus-visible,a:focus-visible,video:focus-visible{outline:3px solid #159bff;outline-offset:4px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(31px,3.1vw,53px);line-height:1.25;letter-spacing:-.04em}h2{font-size:clamp(25px,2.1vw,35px);line-height:1.36;letter-spacing:-.04em}h3{font-size:20px}
+.intro{display:flex;gap:24px;align-items:end;justify-content:space-between;padding:34px 0 26px}.intro p{color:#bdcfd7;font-size:16px;margin-top:10px}
+.label{font-size:14px;color:var(--mint);font-weight:500;letter-spacing:.02em}.intro .label{margin:0 0 10px}
+.cta{color:var(--navy)!important;font-weight:700;padding:12px 20px;background:var(--mint);border-radius:9px;white-space:nowrap;display:inline-flex;align-items:center;gap:16px}
+.cta:hover{background:#a1ffde;text-decoration:none}.watch{display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,24vw,330px);gap:20px;align-items:stretch}
+video{display:block;width:100%;background:#06151b;aspect-ratio:16/9;border-radius:14px;border:1px solid #31515b;align-self:center}
+aside{border-radius:14px;border:1px solid #31515b;background:#132e3b;padding:17px;display:flex;flex-direction:column;gap:7px;justify-content:space-evenly}
+aside h2{font-size:19px;padding:0 9px 6px}aside button{border:1px solid transparent;text-align:left;border-radius:8px;background:transparent;color:#e1eff2;width:100%;padding:8px 10px;display:flex;align-items:center;gap:16px;font-weight:500}
+aside time{font:15px Consolas,monospace;color:#85b4bf}aside button:hover,aside button[aria-current]{background:#1c4650;color:#fff}
+aside button[aria-current]{border-color:#4b8a88}aside button[aria-current] time{color:var(--mint)}
+.info{color:#b3ccd1;font-size:14px;padding:19px 0 28px;display:flex;align-items:start;justify-content:space-between;gap:20px;flex-wrap:wrap}.info p{max-width:880px}
+article{padding:44px 0}.sect{display:flex;gap:16px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}
+.sect p,.more p,.hint{color:var(--faint);font-size:15px;margin-top:6px}.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.test{padding:23px;background:white;border:1px solid var(--line);border-radius:13px;display:flex;flex-direction:column;gap:8px;color:var(--ink)}
+.test p{color:var(--faint);font-size:15px}.test:hover{text-decoration:none;border-color:var(--teal);box-shadow:0 4px 12px #1338440c}
+.test .open{padding-top:9px;margin-top:auto;display:flex;justify-content:space-between;font-size:15px;font-weight:600;color:var(--teal)}
+.tag{font:600 13px Consolas,monospace;letter-spacing:.07em;color:#066756}.block{color:#b02f37}.change{color:#995016}
+.more{display:grid;grid-template-columns:1fr 1fr;gap:30px;border-top:1px solid var(--line);padding-top:33px;margin-top:40px}
+pre{font:16px/1.8 Consolas,monospace;color:#ccf8ed;background:#102d38;border-radius:9px;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+code{font-family:Consolas,monospace}.more .row{margin-top:16px;row-gap:7px}
+footer{padding:20px 0 30px;font-size:14px;color:var(--faint)}footer .wrap{border-top:1px solid var(--line);padding-top:21px;justify-content:space-between}
+@media(max-width:1040px){.watch{grid-template-columns:1fr}.intro{align-items:start}.intro p{font-size:15px}.cases{grid-template-columns:1fr 1fr}
+aside{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:11px}aside h2{grid-column:1/-1;font-size:17px;padding-top:4px}aside button{font-size:15px}nav{font-size:14px}}
+@media(max-width:685px){.wrap{width:91%}.nav{padding:16px 0}.brand{font-size:20px}.brand span{display:none}.row{gap:13px}.intro{display:block;padding:23px 0 17px}.cta{margin-top:16px;padding:8px 12px;font-size:14px}
+.intro .label{font-size:12px}.watch{gap:11px}aside{display:flex;align-items:start;gap:1px;padding:10px}aside button{padding:6px 11px}.info{gap:14px;font-size:13px}
+.cases,.more{grid-template-columns:1fr}article{padding:30px 0}.test{padding:19px}.more{gap:22px}pre{font-size:14px}}
+</style></head>
+<body>
+<header><div class="wrap nav"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#70dfbe" stroke-width="3"><path d="M4 25V14L16 6l12 8v11M4 16h24M16 6v18"/><circle cx="4" cy="25" r="2"/><circle cx="16" cy="25" r="2"/><circle cx="28" cy="25" r="2"/></g></svg>针桥<span>PROBEBRIDGE</span></div>
+<nav class="row"><a href="#cases">示例报告</a><a href="#run">复现方法</a><a href="https://github.com/aqw240/ProbeBridge">GitHub ↗</a></nav></div></header>
+<main>
+<section class="top"><div class="wrap">
+<div class="intro"><div><p class="label">#嘉立创EDA AI生态热身赛　 /　 工具生态赛道</p><h1>PCB 改版后，旧针床还能用吗？</h1>
+<p>对齐两版工程，逐针检查实际落点，找出错网、悬空和接触余量不足，再核对改针方案。</p></div>
+<a class="cta" href="reports/eco.html">打开错网示例 <span>→</span></a></div>
+<div class="watch">
+<video id="demo" controls playsinline preload="metadata" poster="poster.jpg" aria-label="针桥软件操作演示，时长 2 分 05 秒">
+<source src="demo.mp4" type="video/mp4">
+<track kind="captions" label="中文" srclang="zh" src="captions.vtt">
+请<a href="demo.mp4">打开 MP4 文件</a>观看。</video>
+<aside aria-label="视频章节"><h2>演示章节</h2>
+<button data-t="0" aria-current="true"><time>00:00</time>同一位置，网络换了</button>
+<button data-t="17"><time>00:17</time>选工程、导入针表</button>
+<button data-t="34.55"><time>00:35</time>找出电池与地线错接</button>
+<button data-t="50.87"><time>00:51</time>查余量、换线和新孔</button>
+<button data-t="69.85"><time>01:10</time>禁止换线后再检查</button>
+<button data-t="86.65"><time>01:27</time>让出原孔，补齐覆盖</button>
+<button data-t="105.27"><time>01:45</time>编辑器验证与复现</button>
+</aside></div>
+<div class="info"><p>项目演示视频 · 02:05　自制工程、桌面软件操作实录节选与命令输出。配有合成普通话旁白和中文字幕。测试数据来自软件，尚未试装实物夹具。</p>
+<div class="row"><a href="demo.mp4" download>下载 MP4</a><a href="captions.vtt" download>下载字幕</a></div></div></div></section>
+<article class="wrap">
+<section id="cases"><div class="sect"><div><h2>打开一份报告，自己查一根针</h2><p>试着选 P02，切换「原针投影」和「改针方案」。以下是程序生成的静态案例，无需登录或上传文件。</p></div></div>
+<div class="cases">
+<a class="test" href="reports/eco.html"><span class="tag change">01　MODIFY</span><h3>电池与地线换位</h3><p>发现 5 个原针异常。允许换线后可保留 3 根原针，另有 2 根换线和 3 处新孔。</p><span class="open">看 8 / 8 覆盖方案 <span>↗</span></span></a>
+<a class="test" href="reports/no-rewire.html"><span class="tag block">01B　BLOCKED</span><h3>同一块板，禁止换线</h3><p>其他输入相同。P02、P03 都不能改接到对方的旧孔，点开核对清单查看原因。</p><span class="open">看为什么只剩 6 / 8 <span>↗</span></span></a>
+<a class="test" href="reports/rotate.html"><span class="tag">02　REUSE</span><h3>整板旋转 90°</h3><p>三个基准点校正坐标，经旋转和平移后，原针位置仍然覆盖八个目标网络。</p><span class="open">检查 8 根原针 <span>↗</span></span></a>
+<a class="test" href="reports/crowded.html"><span class="tag change">03　MODIFY</span><h3>两个测试点离得太近</h3><p>间隔 1.90 mm，要求 2.54 mm。让 P01 使用同网络备用点 B1，就能给 P02 留出空间。</p><span class="open">比较 7 / 8 和 8 / 8 <span>↗</span></span></a>
+<a class="test" href="reports/blocked.html"><span class="tag block">04　BLOCKED</span><h3>必测点缺失或翻面</h3><p>新版移除了 OUT 焊盘，STATUS 在另一面。程序拦截不完整方案，不导出针位图。</p><span class="open">找出缺失的 P04 和 P08 <span>↗</span></span></a>
+<a class="test" href="https://github.com/aqw240/ProbeBridge#目标验收表"><span class="tag">EVIDENCE</span><h3>复查数据和算法</h3><p>六种命令行验收情形、七份编辑器读回记录和两组压力测试，附复现命令与范围说明。</p><span class="open">查阅目标验收表 <span>↗</span></span></a>
+</div></section>
+<section id="run" class="more"><div><h2>用自己的工程</h2><p>下载仓库，在本地运行。Windows 用户可打开桌面版，进入「我的工程」，选择旧版和新版工程，按实际夹具确认原针表、至少三个不共线定位基准及约束。</p>
+<div class="row"><a href="https://github.com/aqw240/ProbeBridge/archive/refs/heads/main.zip">下载完整源代码</a><a href="https://github.com/aqw240/ProbeBridge#桌面版">桌面版安装</a></div>
+<p>原始工程只读。报告包含焊盘和网络数据，分享前请确认保密要求。输出仅供评审，实际接触、装配和导通需人工复核。</p></div>
+<div><h2>本地复现</h2><p>Python 3.10+，从仓库根目录运行，无需第三方依赖。</p>
+<pre>python -m probebridge demo eco
+python tools/acceptance.py</pre>
+<div class="row"><a href="evidence/plan.csv" download>改针表</a><a href="evidence/fixture-top.svg">1:1 针位图</a><a href="evidence/editor.json">编辑器记录</a><a href="evidence/acceptance.json">验收记录</a></div></div></section>
+</article>
+</main><footer><div class="wrap row"><span>针桥 ProbeBridge　·　aqw240　·　MIT</span><a href="https://github.com/aqw240/ProbeBridge">查看源代码与开发记录 ↗</a></div></footer>
+<script>
+const player=document.getElementById('demo');
+const chapters=[...document.querySelectorAll('[data-t]')];
+chapters.forEach(btn=>btn.addEventListener('click',()=>{
+  player.currentTime=Number(btn.dataset.t);
+  player.play().catch(()=>player.focus());
+  if(window.innerWidth<760)player.scrollIntoView({block:'center'});
+}));
+player.addEventListener('timeupdate',()=>{
+  const current=chapters.filter(btn=>Number(btn.dataset.t)<=player.currentTime).pop();
+  for(const btn of chapters)if(btn===current)btn.setAttribute('aria-current','true');else btn.removeAttribute('aria-current');
+});
+</script>
+</body>
+</html>
